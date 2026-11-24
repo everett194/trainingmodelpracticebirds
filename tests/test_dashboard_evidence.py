@@ -64,3 +64,19 @@ def test_airport_at_or_above_threshold_has_no_fallback():
     assert result["primary"]["n"] == 10
     assert result["regional"] is None
     assert result["national"] is None
+
+
+def test_primary_tier_taxon_rows_carry_shrinkage_model_fields():
+    region_rows = [_row("KESN", species="Canada goose") for _ in range(3)]
+    national_rows = [_row("KSBY", species="Canada goose") for _ in range(100)]
+    result = assemble_evidence(
+        region_rows, national_rows, airport=None,
+        months=None, year_range=None, cohort=COHORT_CONFIRMED_BIZ_PVT_FIXED_WING,
+    )
+    assert result["primary"]["is_model_tier"] is True
+    row = result["primary"]["taxon_rows"][0]
+    assert row["posterior_mean"] is not None
+    assert row["posterior_ci_low"] <= row["posterior_mean"] <= row["posterior_ci_high"]
+    assert row["evidence_state"] is not None
+    # Raw fields from query.query_taxon_rows are preserved alongside the model fields.
+    assert row["n_known_outcome"] == 3

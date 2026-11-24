@@ -11,6 +11,7 @@ bare, per DISPLAY_DESIGN.md's "required display elements" rule.
 from __future__ import annotations
 
 from birdstrikegeo.dashboard.query import filter_by_cohort, filter_by_scope, query_taxon_rows
+from birdstrikegeo.dashboard.shrinkage import build_shrinkage_rows
 
 LOCAL_STRIKES = "LOCAL STRIKES"
 REGIONAL_STRIKES = "REGIONAL STRIKES"
@@ -60,6 +61,23 @@ def assemble_evidence(
 
     primary = _tier(region_rows, primary_airports, months, year_range, cohort, grouped, include_mammals,
                      primary_tier_name, primary_scope_label)
+
+    # Per-species shrinkage: the primary tier's own taxon_rows are the
+    # "local" scope (an airport or, when nothing narrower is selected,
+    # the region itself); the region-wide and nationwide rows (ignoring
+    # any airport selection) calibrate the model - see shrinkage.py's
+    # module docstring for why this replaces the old flat n < 10
+    # "insufficient evidence" rule.
+    regional_taxon_rows = query_taxon_rows(
+        region_rows, airports=None, months=months, year_range=year_range, cohort=cohort,
+        grouped=grouped, include_mammals=include_mammals,
+    )
+    national_taxon_rows = query_taxon_rows(
+        national_rows, airports=None, months=months, year_range=year_range, cohort=cohort,
+        grouped=grouped, include_mammals=include_mammals,
+    )
+    primary["taxon_rows"] = build_shrinkage_rows(primary["taxon_rows"], regional_taxon_rows, national_taxon_rows)
+    primary["is_model_tier"] = True
 
     result = {"primary": primary, "regional": None, "national": None}
 
