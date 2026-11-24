@@ -1,4 +1,10 @@
-# configs/eastern_shore_airports.yaml
+# configs/airport_sets/eastern_shore_md.yaml
+#
+# One "airport set" among possibly many under configs/airport_sets/ --
+# see birdstrikegeo.dashboard.airport_sets. Any *.yaml file here with a
+# `set_id` and an `airports` list works; the dashboard's airport-set
+# picker lists whatever's in this directory, this file is not special-
+# cased in code.
 #
 # BirdStrikeNet's Eastern Shore of Maryland airport roster: the nine
 # counties are Cecil, Kent, Queen Anne's, Talbot, Caroline, Dorchester,
@@ -26,6 +32,13 @@
 # inconsistently. Verify a new entry's faa_lid against real strike data
 # before trusting it blindly, the same way DATABASE.md's worked example
 # teaches for any other species/airport join in this project.
+
+set_id: eastern_shore_md
+label: "Eastern Shore of Maryland"
+description: >
+  The nine Eastern Shore of Maryland counties (Cecil through Worcester).
+  BirdStrikeNet's original roster -- see DATA_CARD.md / this file's own
+  header for how it was built.
 
 counties:
   - Cecil
