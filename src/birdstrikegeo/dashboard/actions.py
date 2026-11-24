@@ -17,10 +17,10 @@ from __future__ import annotations
 from collections import Counter
 
 from birdstrikegeo.dashboard.citations import CATEGORY_ASSESSMENT, CATEGORY_MONITORING, CITATIONS
+from birdstrikegeo.dashboard.shrinkage import best_two_month_window, seasonal_cluster_monte_carlo_p
 
 UNKNOWN_SPECIES_SHARE_THRESHOLD = 0.25
-SEASONAL_CLUSTER_MIN_REPORTS = 3
-SEASONAL_CLUSTER_RATIO = 2.0
+SEASONAL_CLUSTER_ALPHA = 0.10
 FLOCKING_BIRD_GROUPS = {"waterfowl", "vultures"}
 
 _MONTH_NAMES = {
@@ -34,37 +34,45 @@ def _cite(*keys: str) -> list[dict]:
 
 
 def _seasonal_cluster_action(scoped_rows: list[dict]) -> dict | None:
+    """
+    Flags the single heaviest non-wrapping 2-consecutive-month window
+    only if it's BOTH above the uniform-month expectation AND passes a
+    Monte Carlo test (p < SEASONAL_CLUSTER_ALPHA) against a null that
+    allocates the same total report count uniformly at random across
+    12 months and takes the best of all 11 such windows each time -
+    so a window isn't flagged just because it was the best of several
+    chances to look clustered by pure chance. A flat raw-count rule
+    (e.g. "any window with >= 3 reports") fires even when 3 reports are
+    BELOW what 12-way uniform chance alone would already predict once
+    the total report count is large (3 of 45 reports in a 2-month
+    window is under the uniform expectation of 7.5, for example).
+    """
     months_present = [r["incident_month"] for r in scoped_rows if r.get("incident_month")]
     if len(months_present) < 2:
         return None
     counts = Counter(months_present)
+    total_n = len(months_present)
 
-    # Any 2-consecutive-calendar-month window (non-wrapping) with >= 3 reports.
-    for m in range(1, 12):
-        window_n = counts.get(m, 0) + counts.get(m + 1, 0)
-        if window_n >= SEASONAL_CLUSTER_MIN_REPORTS:
-            label = f"{_MONTH_NAMES[m]}-{_MONTH_NAMES[m + 1]}"
-            return {
-                "category": CATEGORY_MONITORING,
-                "finding": f"{window_n} reports fall in the {label} window (n={window_n}), "
-                           f"out of {len(months_present)} reports with a known month.",
-                "recommendation": f"Prioritize wildlife observations and runway/approach checks during {label}.",
-                "citations": _cite("ac_150_5200_33c"),
-            }
+    window = best_two_month_window(counts, total_n)
+    if window is None:
+        return None
+    month, window_n, expected_n = window
+    if window_n <= expected_n:
+        return None
 
-    nonzero = [n for n in counts.values() if n > 0]
-    mean_n = sum(nonzero) / len(nonzero) if nonzero else 0
-    if mean_n > 0:
-        for month, n in counts.items():
-            if n >= SEASONAL_CLUSTER_RATIO * mean_n and n >= 2:
-                return {
-                    "category": CATEGORY_MONITORING,
-                    "finding": f"{_MONTH_NAMES[month]} has {n} reports, "
-                               f"{n / mean_n:.1f}x this airport's average month ({mean_n:.1f}).",
-                    "recommendation": f"Prioritize wildlife observations and runway/approach checks in {_MONTH_NAMES[month]}.",
-                    "citations": _cite("ac_150_5200_33c"),
-                }
-    return None
+    p_value = seasonal_cluster_monte_carlo_p(total_n, window_n)
+    if p_value >= SEASONAL_CLUSTER_ALPHA:
+        return None
+
+    label = f"{_MONTH_NAMES[month]}-{_MONTH_NAMES[month + 1]}"
+    return {
+        "category": CATEGORY_MONITORING,
+        "finding": f"{window_n} of {total_n} reports with a known month fall in the {label} window "
+                   f"(vs. {expected_n:.1f} expected under a uniform month distribution; "
+                   f"Monte Carlo p={p_value:.3f}).",
+        "recommendation": f"Prioritize wildlife observations and runway/approach checks during {label}.",
+        "citations": _cite("ac_150_5200_33c"),
+    }
 
 
 def _unknown_species_action(taxon_rows: list[dict]) -> dict | None:

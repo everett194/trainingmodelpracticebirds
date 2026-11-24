@@ -21,13 +21,40 @@ def test_no_actions_for_a_quiet_scope():
 
 
 def test_seasonal_cluster_triggers_monitoring_action():
+    # Every known-month report falls in the same 2-month window - a
+    # real cluster, not an artifact of picking the best of 11 windows.
+    rows = [_row(month=9, species="Rock pigeon"), _row(month=9, species="Rock pigeon"),
+            _row(month=10, species="Rock pigeon"), _row(month=10, species="Rock pigeon")]
+    taxon_rows = query_taxon_rows(rows)
+    actions = generate_actions(taxon_rows, rows)
+    assert any("Sep-Oct" in a["finding"] for a in actions)
+    assert actions[0]["category"] == CATEGORY_MONITORING
+    assert actions[0]["citations"]
+
+
+def test_seasonal_cluster_does_not_fire_on_a_bare_majority_of_thin_data():
+    # 3 of 4 reports in the best of 11 possible windows is not
+    # statistically surprising - the old flat ">= 3 reports" rule
+    # fired here; the Monte Carlo test correctly does not.
     rows = [_row(month=9, species="Rock pigeon"), _row(month=9, species="Rock pigeon"),
             _row(month=10, species="Rock pigeon"), _row(month=1, species="Rock pigeon")]
     taxon_rows = query_taxon_rows(rows)
     actions = generate_actions(taxon_rows, rows)
-    assert any("Sep-Oct" in a["finding"] or "Sep" in a["finding"] for a in actions)
-    assert actions[0]["category"] == CATEGORY_MONITORING
-    assert actions[0]["citations"]
+    assert not any("window" in a["finding"] for a in actions)
+
+
+def test_seasonal_cluster_does_not_fire_when_window_is_below_uniform_expectation():
+    # The spec's own counter-example: 3 reports out of 45 in a Jan-Feb
+    # window is BELOW the uniform expectation (45 * 2/12 = 7.5 reports),
+    # so this must never fire, regardless of the Monte Carlo result.
+    # Jan=2, Feb=1, and the other 42 reports spread near-evenly across
+    # Mar-Dec (10 months) so no other window looks clustered either.
+    month_counts = {1: 2, 2: 1, 3: 4, 4: 4, 5: 4, 6: 4, 7: 4, 8: 4, 9: 4, 10: 4, 11: 5, 12: 5}
+    assert sum(month_counts.values()) == 45
+    rows = [_row(month=month, species="Rock pigeon") for month, n in month_counts.items() for _ in range(n)]
+    taxon_rows = query_taxon_rows(rows)
+    actions = generate_actions(taxon_rows, rows)
+    assert not any("window" in a["finding"] for a in actions)
 
 
 def test_high_unknown_species_share_triggers_reporting_action():
