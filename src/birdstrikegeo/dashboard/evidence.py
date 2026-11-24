@@ -18,7 +18,7 @@ NATIONAL_FAA_CONTEXT = "NATIONAL FAA CONTEXT"
 LOCAL_MONITORING = "LOCAL MONITORING"
 MODEL_OUTPUT = "MODEL OUTPUT"
 
-REGION_SCOPE_LABEL = "Region (all Eastern Shore MD airports)"
+DEFAULT_REGION_SCOPE_LABEL = "Region (all airports in this set)"
 NATIONAL_SCOPE_LABEL = "National GA context"
 
 DEFAULT_FALLBACK_THRESHOLD = 10
@@ -39,6 +39,7 @@ def assemble_evidence(
     months: list[int] | None, year_range: tuple[int, int] | None, cohort: str,
     grouped: bool = False, include_mammals: bool = False,
     fallback_threshold: int = DEFAULT_FALLBACK_THRESHOLD,
+    region_scope_label: str = DEFAULT_REGION_SCOPE_LABEL,
 ) -> dict:
     """
     airport=None means "Region" is selected (the default) - in that case
@@ -47,11 +48,15 @@ def assemble_evidence(
     airport="<FAA LID>" means a single-airport selection; if that
     airport's own n is below `fallback_threshold`, regional and national
     rows are added below it, each carrying its own n and tier label.
+    `region_scope_label` names whatever `region_rows` actually spans
+    (an airport set's label, or the GAC page's own "region" stand-in
+    when an ad-hoc airport isn't in any curated set) - callers pass it
+    rather than this module hardcoding one region's name.
     """
     is_region_scope = airport is None
     primary_airports = None if is_region_scope else [airport]
     primary_tier_name = REGIONAL_STRIKES if is_region_scope else LOCAL_STRIKES
-    primary_scope_label = REGION_SCOPE_LABEL if is_region_scope else airport
+    primary_scope_label = region_scope_label if is_region_scope else airport
 
     primary = _tier(region_rows, primary_airports, months, year_range, cohort, grouped, include_mammals,
                      primary_tier_name, primary_scope_label)
@@ -60,7 +65,7 @@ def assemble_evidence(
 
     if (not is_region_scope) and primary["n"] < fallback_threshold:
         result["regional"] = _tier(region_rows, None, months, year_range, cohort, grouped, include_mammals,
-                                    REGIONAL_STRIKES, REGION_SCOPE_LABEL)
+                                    REGIONAL_STRIKES, region_scope_label)
         result["national"] = _tier(national_rows, None, months, year_range, cohort, grouped, include_mammals,
                                     NATIONAL_FAA_CONTEXT, NATIONAL_SCOPE_LABEL)
 

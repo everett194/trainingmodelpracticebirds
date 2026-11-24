@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Dashboard — BirdStrikeNet{% endblock %}
-{% block heading %}BirdStrikeNet — Eastern Shore GA bird-strike history{% endblock %}
+{% block heading %}BirdStrikeNet — GA bird-strike history{% endblock %}
 {% block subheading %}Historical analysis and airport planning only — not a real-time or operational safety tool.{% endblock %}
 {% block content %}
 <style>
@@ -33,10 +33,22 @@
 
 <div class="card no-print">
   <form class="filters-form" method="get" action="/">
+    {% if airport_sets|length > 1 %}
+    <div class="field">
+      <label>Airport set</label>
+      <select name="airport_set" onchange="this.form.airport.value='region'; this.form.submit();">
+        {% for s in airport_sets %}
+          <option value="{{ s.set_id }}" {{ "selected" if filters.airport_set == s.set_id else "" }}>{{ s.label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% else %}
+      <input type="hidden" name="airport_set" value="{{ filters.airport_set }}">
+    {% endif %}
     <div class="field">
       <label>Airport</label>
       <select name="airport">
-        <option value="region" {{ "selected" if filters.airport is none else "" }}>Region (all Eastern Shore)</option>
+        <option value="region" {{ "selected" if filters.airport is none else "" }}>Region (all airports in this set)</option>
         {% for aid in airports_with_data %}
           <option value="{{ aid }}" {{ "selected" if filters.airport == aid else "" }}>
             {{ airport_names.get(aid, aid) }} ({{ aid }})

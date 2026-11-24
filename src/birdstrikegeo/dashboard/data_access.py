@@ -27,6 +27,9 @@ from birdstrikegeo.hazard.trektellen_season import (
 
 
 def load_eastern_shore_airport_roster(config_path: str | Path) -> list[dict]:
+    """Back-compat alias for the Eastern Shore airport set specifically -
+    prefer birdstrikegeo.dashboard.airport_sets.load_airport_set for any
+    other set."""
     data = yaml.safe_load(Path(config_path).read_text())
     return data["airports"]
 

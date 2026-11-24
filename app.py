@@ -49,15 +49,26 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from birdstrikegeo.dashboard.actions import generate_actions  # noqa: E402
 from birdstrikegeo.dashboard.activity import aggregate_activity_for_taxon, monthly_activity_for_taxon  # noqa: E402
+from birdstrikegeo.dashboard.airport_master import (  # noqa: E402
+    index_by_lid,
+    load_airport_master,
+    load_runway_counts,
+)
+from birdstrikegeo.dashboard.airport_sets import (  # noqa: E402
+    find_set_by_id,
+    load_all_airport_sets,
+    resolve_airport,
+)
 from birdstrikegeo.dashboard.citations import CITATIONS  # noqa: E402
 from birdstrikegeo.dashboard.data_access import (  # noqa: E402
-    load_eastern_shore_airport_roster,
     load_ga_strike_rows,
     load_ops_rows,
     load_trektellen_effort_rows,
 )
 from birdstrikegeo.dashboard.evidence import assemble_evidence  # noqa: E402
 from birdstrikegeo.dashboard.exposure import compute_strike_rate  # noqa: E402
+from birdstrikegeo.dashboard.habitat import index_by_airport, load_habitat_features  # noqa: E402
+from birdstrikegeo.dashboard.peer_group import PEER_GROUP_MINIMUM_N, find_peer_airports  # noqa: E402
 from birdstrikegeo.dashboard.query import (  # noqa: E402
     COHORT_LABELS,
     filter_by_cohort,
@@ -81,10 +92,14 @@ app = Flask(__name__)
 # BirdStrikeNet dashboard (Eastern Shore MD) paths/config
 # ---------------------------------------------------------------------------
 DASHBOARD_DB_PATH = REPO_ROOT / "data" / "birdstrikegeo.db"
-DASHBOARD_AIRPORTS_CONFIG_PATH = REPO_ROOT / "configs" / "eastern_shore_airports.yaml"
+AIRPORT_SETS_DIR = REPO_ROOT / "configs" / "airport_sets"
+DEFAULT_AIRPORT_SET_ID = "eastern_shore_md"
 DASHBOARD_TREKTELLEN_CSV_PATH = REPO_ROOT / "data" / "raw" / "trektellen_2025_year_totals.csv"
 DASHBOARD_OPERATIONS_DIR = REPO_ROOT / "data" / "raw" / "operations"
 DASHBOARD_SAMPLE_STRIKES_PATH = REPO_ROOT / "data" / "sample" / "faa_strikes_sample.csv"
+DASHBOARD_AIRPORT_MASTER_PATH = REPO_ROOT / "data" / "raw" / "airports" / "nasr_airport_master.csv"
+DASHBOARD_RUNWAY_EXTRACT_PATH = REPO_ROOT / "data" / "raw" / "airports" / "nasr_runway_extract.csv"
+DASHBOARD_HABITAT_PATH = REPO_ROOT / "data" / "raw" / "habitat" / "habitat_features.csv"
 
 TREKTELLEN_MONTH_COLUMNS = ["mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov"]
 MONTH_CODE_BY_NUMBER = {3: "mar", 4: "apr", 5: "may", 6: "jun", 7: "jul", 8: "aug", 9: "sep", 10: "oct", 11: "nov"}
@@ -97,41 +112,73 @@ PERIOD_OPTIONS = (
     + [(str(m), MONTH_ABBR[m]) for m in range(1, 13)]
 )
 
-_dashboard_cache: dict = {}
+_dashboard_base_cache: dict = {}
+_dashboard_set_cache: dict[str, dict] = {}
 
 
 def _dashboard_data_available() -> bool:
-    return DASHBOARD_DB_PATH.exists() and DASHBOARD_AIRPORTS_CONFIG_PATH.exists()
+    return DASHBOARD_DB_PATH.exists() and any(AIRPORT_SETS_DIR.glob("*.yaml"))
 
 
-def _load_dashboard_data() -> dict:
+def _load_dashboard_base() -> dict:
     """
-    Loads once per process (this is a local single-user Flask dev
-    server; the underlying files don't change while it's running) and
-    caches in-memory. Returns the same dict every call.
+    The set-independent half of the dashboard's data: loaded once per
+    process and cached, same rationale as the old single-cache version.
+    National strike rows are loaded once here and filtered per airport
+    set in _load_dashboard_data, instead of re-querying the DB per set.
     """
-    if _dashboard_cache:
-        return _dashboard_cache
+    if _dashboard_base_cache:
+        return _dashboard_base_cache
 
-    roster = load_eastern_shore_airport_roster(DASHBOARD_AIRPORTS_CONFIG_PATH)
-    airport_ids = [a["faa_lid"] for a in roster]
-    region_rows = load_ga_strike_rows(DASHBOARD_DB_PATH, airport_ids=airport_ids)
+    sets = load_all_airport_sets(AIRPORT_SETS_DIR)
     national_rows = load_ga_strike_rows(DASHBOARD_DB_PATH, airport_ids=None)
     effort_rows = (
         load_trektellen_effort_rows(DASHBOARD_TREKTELLEN_CSV_PATH, TREKTELLEN_MONTH_COLUMNS)
         if DASHBOARD_TREKTELLEN_CSV_PATH.exists() else []
     )
     atads_rows, annual_rows = load_ops_rows(DASHBOARD_OPERATIONS_DIR)
-    years_present = [r["incident_year"] for r in region_rows if r.get("incident_year")]
+    airport_master_by_lid = index_by_lid(load_airport_master(DASHBOARD_AIRPORT_MASTER_PATH))
+    runway_counts = load_runway_counts(DASHBOARD_RUNWAY_EXTRACT_PATH)
+    habitat_by_airport = index_by_airport(load_habitat_features(DASHBOARD_HABITAT_PATH))
 
-    _dashboard_cache.update({
-        "roster": roster, "airport_ids": airport_ids, "region_rows": region_rows,
-        "national_rows": national_rows, "effort_rows": effort_rows,
+    _dashboard_base_cache.update({
+        "sets": sets, "national_rows": national_rows, "effort_rows": effort_rows,
         "atads_rows": atads_rows, "annual_rows": annual_rows,
-        "default_cohort": recommend_default_cohort(region_rows),
-        "year_range_bounds": (min(years_present), max(years_present)) if years_present else (1990, 2026),
+        "airport_master_by_lid": airport_master_by_lid, "runway_counts": runway_counts,
+        "habitat_by_airport": habitat_by_airport,
     })
-    return _dashboard_cache
+    return _dashboard_base_cache
+
+
+def _load_dashboard_data(airport_set_id: str | None = None) -> dict:
+    """
+    Returns the base (set-independent) dashboard data merged with the
+    requested airport set's roster-scoped data (region_rows,
+    default_cohort, year_range_bounds). Falls back to the first
+    available set if the requested one doesn't exist. Per-set results
+    are cached, same single-process/no-reload rationale as before.
+    """
+    base = _load_dashboard_base()
+    requested_id = airport_set_id or DEFAULT_AIRPORT_SET_ID
+
+    if requested_id not in _dashboard_set_cache:
+        active_set = find_set_by_id(base["sets"], requested_id)
+        if active_set is None:
+            active_set = base["sets"][0] if base["sets"] else {"set_id": requested_id, "airports": []}
+        roster = active_set["airports"]
+        airport_ids = [a["faa_lid"] for a in roster]
+        region_rows = filter_by_scope(base["national_rows"], airports=airport_ids) if airport_ids else []
+        years_present = [r["incident_year"] for r in region_rows if r.get("incident_year")]
+        _dashboard_set_cache[requested_id] = {
+            "set_id": active_set["set_id"], "set_label": active_set.get("label", active_set["set_id"]),
+            "roster": roster, "airport_ids": airport_ids,
+            "region_rows": region_rows, "default_cohort": recommend_default_cohort(region_rows),
+            "year_range_bounds": (min(years_present), max(years_present)) if years_present else (1990, 2026),
+        }
+
+    merged = dict(base)
+    merged.update(_dashboard_set_cache[requested_id])
+    return merged
 
 
 def _parse_period(period: str) -> list[int] | None:
@@ -170,6 +217,7 @@ def _parse_filters(data: dict) -> dict:
     return {
         "airport": None if airport_param in ("region", "") else airport_param,
         "airport_param": airport_param,
+        "airport_set": data["set_id"],
         "period": period_param,
         "months": _parse_period(period_param),
         "year_range": (year_from, year_to),
@@ -181,7 +229,7 @@ def _parse_filters(data: dict) -> dict:
 
 def _filters_as_query_args(filters: dict) -> dict:
     return {
-        "airport": filters["airport_param"], "period": filters["period"],
+        "airport": filters["airport_param"], "airport_set": filters["airport_set"], "period": filters["period"],
         "year_from": filters["year_range"][0], "year_to": filters["year_range"][1],
         "cohort": filters["cohort"], "grouped": "1" if filters["grouped"] else "",
         "include_mammals": "1" if filters["include_mammals"] else "",
@@ -287,7 +335,7 @@ def dashboard_index():
     if not _dashboard_data_available():
         return render_template("dashboard_missing.html", active_mode="dashboard")
 
-    data = _load_dashboard_data()
+    data = _load_dashboard_data(request.args.get("airport_set"))
     filters = _parse_filters(data)
     trektellen_months = _trektellen_months_for(filters["months"])
 
@@ -295,6 +343,7 @@ def dashboard_index():
         data["region_rows"], data["national_rows"], airport=filters["airport"],
         months=filters["months"], year_range=filters["year_range"], cohort=filters["cohort"],
         grouped=filters["grouped"], include_mammals=filters["include_mammals"],
+        region_scope_label=f"Region (all {data['set_label']} airports)",
     )
 
     for taxon_row in evidence["primary"]["taxon_rows"]:
@@ -338,6 +387,7 @@ def dashboard_index():
         pct_known_damage=(len(known) / total_reports) if total_reports else None,
         n_damaging=n_damaging, month_chart=month_chart, exposure=exposure, actions=actions,
         airports_with_data=airports_with_data, airport_names=airport_names,
+        airport_sets=data["sets"],
         cohort_labels=COHORT_LABELS, period_options=PERIOD_OPTIONS,
         year_range_bounds=data["year_range_bounds"], query_args=_filters_as_query_args(filters),
     )
@@ -569,7 +619,7 @@ def species_detail(taxon):
     if not _dashboard_data_available():
         return render_template("dashboard_missing.html", active_mode="dashboard")
 
-    data = _load_dashboard_data()
+    data = _load_dashboard_data(request.args.get("airport_set"))
     filters = _parse_filters(data)
     primary_airports = [filters["airport"]] if filters["airport"] else None
 
@@ -675,6 +725,98 @@ def methods_index():
         "methods.html", active_mode="methods", data_available=data is not None,
         data=data, cohort_labels=COHORT_LABELS, cohort_counts=cohort_counts,
         citations=CITATIONS, population_summary=population_summary, ops_available=ops_available,
+    )
+
+
+# --- GAC (remote digital ATC tower prospect) briefing page ---
+def _find_owning_set_id(faa_lid: str, sets: list[dict]) -> str | None:
+    target = faa_lid.strip().upper()
+    for airport_set in sets:
+        if any(a["faa_lid"].strip().upper() == target for a in airport_set["airports"]):
+            return airport_set["set_id"]
+    return None
+
+
+@app.route("/gac", methods=["GET"])
+def gac_index():
+    """
+    Ties together the airport-set generalization, NASR/5010 tower/
+    runway/based-aircraft join, and habitat/peer-group fallback into
+    one page for a single GA airport, the way a GAC rep would brief a
+    non-towered-field prospect: can we say anything about bird-strike
+    risk at THIS airport, and if there's too little local data, what's
+    the best available substitute? Every evidence-tier label and
+    disclaimer from the rest of the dashboard carries over unchanged -
+    this page answers a narrower question, not a differently-governed
+    one.
+    """
+    if not _dashboard_data_available():
+        return render_template("dashboard_missing.html", active_mode="gac")
+
+    base = _load_dashboard_base()
+    lid_param = request.args.get("airport", "").strip()
+
+    if not lid_param:
+        return render_template("gac.html", active_mode="gac", airport=None, airport_sets=base["sets"])
+
+    resolved = resolve_airport(lid_param, base["sets"], master_rows_by_lid=base["airport_master_by_lid"])
+    if resolved is None:
+        return render_template(
+            "gac.html", active_mode="gac", airport=None, airport_sets=base["sets"], lid_param=lid_param,
+            lookup_error=(
+                f"'{lid_param}' wasn't found in any configured airport set or in the NASR/5010 airport "
+                "master extract (data/raw/airports/nasr_airport_master.csv) - add it to an airport set, or "
+                "add its real master-record row, before looking it up here."
+            ),
+        )
+
+    faa_lid = resolved["faa_lid"]
+    owning_set_id = _find_owning_set_id(faa_lid, base["sets"])
+    set_data = _load_dashboard_data(owning_set_id) if owning_set_id else None
+
+    national_rows = base["national_rows"]
+    local_rows_all_cohorts = filter_by_scope(national_rows, airports=[faa_lid])
+    default_cohort = set_data["default_cohort"] if set_data else recommend_default_cohort(local_rows_all_cohorts)
+    cohort_param = request.args.get("cohort", "")
+    cohort = cohort_param if cohort_param in COHORT_LABELS else default_cohort
+
+    region_rows = set_data["region_rows"] if set_data else local_rows_all_cohorts
+    region_label = set_data["set_label"] if set_data else f"{faa_lid} only (not part of any configured airport set)"
+
+    evidence = assemble_evidence(
+        region_rows, national_rows, airport=faa_lid, months=None, year_range=None, cohort=cohort,
+        region_scope_label=f"Region (all {region_label} airports)" if set_data else region_label,
+    )
+
+    local_scoped = filter_by_scope(filter_by_cohort(local_rows_all_cohorts, cohort), airports=[faa_lid])
+    local_n = len(local_scoped)
+    actions = generate_actions(evidence["primary"]["taxon_rows"], local_scoped)
+
+    peer_result = {"peers": [], "reason": "airport_not_in_any_configured_set"}
+    peer_evidence = None
+    if set_data and local_n < PEER_GROUP_MINIMUM_N:
+        peer_result = find_peer_airports(
+            faa_lid, set_data["roster"], base["habitat_by_airport"],
+            airport_master_by_lid=base["airport_master_by_lid"],
+        )
+        if peer_result["peers"]:
+            peer_universe = filter_by_scope(filter_by_cohort(national_rows, cohort), airports=peer_result["peers"])
+            peer_evidence = {
+                "tier": "PEER GROUP STRIKES", "n": len(peer_universe),
+                "scope_label": f"{len(peer_result['peers'])} similar non-towered GA airports (by habitat/size)",
+                "taxon_rows": query_taxon_rows(
+                    national_rows, airports=peer_result["peers"], cohort=cohort, include_mammals=False,
+                ),
+            }
+
+    return render_template(
+        "gac.html", active_mode="gac", airport=resolved, airport_sets=base["sets"], lid_param=lid_param,
+        owning_set_id=owning_set_id, cohort=cohort, cohort_labels=COHORT_LABELS,
+        airport_master=base["airport_master_by_lid"].get(faa_lid),
+        runway_count=base["runway_counts"].get(faa_lid),
+        habitat=base["habitat_by_airport"].get(faa_lid),
+        evidence=evidence, local_n=local_n, peer_result=peer_result, peer_evidence=peer_evidence,
+        actions=actions,
     )
 
 
