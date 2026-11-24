@@ -29,6 +29,12 @@
   .action-category { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
   .action-citations a { font-size: 0.78rem; margin-right: 0.75rem; }
   .not-sampled { color: var(--muted); font-style: italic; }
+  .unavailable { color: var(--muted); font-style: italic; }
+  .model-estimate { margin-bottom: 0.15rem; }
+  .raw-local { font-size: 0.78rem; color: var(--muted); }
+  .evidence-pill.sufficient { background: var(--lower-bg); color: var(--lower-text); }
+  .evidence-pill.wide { background: var(--sample-bg); color: var(--sample-text); border-color: var(--sample-border); }
+  .evidence-pill.national_only { background: var(--muted-cell-bg); }
 </style>
 
 <div class="card no-print">
@@ -130,6 +136,26 @@
   <p class="meta">Hatched bars: fewer than 3 reports that month — read with caution.</p>
 </div>
 
+{% if regional_vs_national %}
+<div class="card">
+  <h2 style="margin-top:0;">Regional vs. national</h2>
+  <div class="summary-strip">
+    <div><div class="stat-label">{{ evidence.primary.scope_label }}</div>
+      <div class="stat-value">{{ "%.0f%%"|format(regional_vs_national.regional_rate * 100) }}</div>
+      <div class="meta">{{ regional_vs_national.d_regional }}/{{ regional_vs_national.n_regional }} damaging</div></div>
+    <div><div class="stat-label">National (same cohort)</div>
+      <div class="stat-value">{{ "%.1f%%"|format(regional_vs_national.national_rate * 100) }}</div>
+      <div class="meta">{{ regional_vs_national.d_national }}/{{ regional_vs_national.n_national }} damaging</div></div>
+    <div><div class="stat-label">Exact binomial test</div>
+      <div class="stat-value">p={{ "%.4f"|format(regional_vs_national.p_value) }}</div></div>
+  </div>
+  <p class="meta">Caveat: a gap between the regional and national damage share most likely reflects
+    <strong>reporting bias</strong> — minor strikes are more likely to go unreported at small, uncontrolled
+    fields than at busier or towered ones — rather than evidence that the birds here are more dangerous.
+    This test does not, and cannot, distinguish the two.</p>
+</div>
+{% endif %}
+
 {% macro taxon_table(tier) %}
   {% if tier %}
     <div class="tier-heading">{{ tier.tier }} <span class="n-badge">(n={{ tier.n }}, scope: {{ tier.scope_label }})</span></div>
@@ -152,7 +178,18 @@
           <td>{{ row.group_label }}</td>
           <td>{{ row.n_reports }}</td>
           <td class="{{ 'small-sample' if row.small_sample else '' }}">
-            {% if row.insufficient_evidence %}
+            {% if row.posterior_mean is defined and row.posterior_mean is not none %}
+              <div class="model-estimate">
+                {{ "%.0f%%"|format(row.posterior_mean * 100) }}
+                (95% credible interval {{ "%.0f%%"|format(row.posterior_ci_low * 100) }}-{{ "%.0f%%"|format(row.posterior_ci_high * 100) }},
+                effective n={{ "%.0f"|format(row.effective_n) }})
+              </div>
+              <div class="raw-local">raw local: {{ row.n_damaging }}/{{ row.n_known_outcome }}
+                {% if row.damage_ci_low is not none %}
+                  (Wilson 95% CI {{ "%.0f%%"|format(row.damage_ci_low * 100) }}-{{ "%.0f%%"|format(row.damage_ci_high * 100) }})
+                {% endif %}
+              </div>
+            {% elif row.insufficient_evidence %}
               <span class="insufficient">insufficient evidence (n={{ row.n_known_outcome }})</span>
             {% else %}
               {{ row.n_damaging }}/{{ row.n_known_outcome }}
@@ -163,7 +200,9 @@
             {% if row.n_unknown_outcome %}<div class="meta">+{{ row.n_unknown_outcome }} unknown outcome</div>{% endif %}
           </td>
           <td>
-            {% if row.fbbo.status == "monitored" %}
+            {% if row.fbbo is not defined %}
+              <span class="not-sampled">not applicable to this scope</span>
+            {% elif row.fbbo.status == "monitored" %}
               {{ "%.2f"|format(row.fbbo.rate_per_hour) }} / hr ({{ row.fbbo.n_months_monitored }} mo. monitored)
             {% elif row.fbbo.status == "not_sampled_by_method" %}
               <span class="not-sampled">not sampled by mist-net banding</span>
@@ -171,7 +210,13 @@
               <span class="not-sampled">not monitored this period</span>
             {% endif %}
           </td>
-          <td><span class="evidence-pill">{{ tier.tier }}</span></td>
+          <td>
+            {% if row.evidence_state %}
+              <span class="evidence-pill {{ row.evidence_state }}">MODEL OUTPUT: {{ {"sufficient": "SUFFICIENT", "wide": "WIDE", "national_only": "NATIONAL-ONLY"}[row.evidence_state] }}</span>
+            {% else %}
+              <span class="evidence-pill">{{ tier.tier }}</span>
+            {% endif %}
+          </td>
         </tr>
         {% endfor %}
       </tbody>
@@ -188,6 +233,22 @@
     <p class="warn">Fewer than 10 reports at this airport in the current filter — showing regional and national context below.</p>
     {{ taxon_table(evidence.regional) }}
     {{ taxon_table(evidence.national) }}
+  {% endif %}
+
+  {% if filters.airport and total_reports < 10 %}
+    {% if peer_evidence %}
+      <p class="warn">
+        Fewer than 10 reports at this airport — here's an alternative scope: non-towered GA airports
+        nationally with similar habitat (distance to open water) and size, independent of region.
+      </p>
+      {{ taxon_table(peer_evidence) }}
+    {% elif peer_result and peer_result.reason == "no_habitat_data_for_target" %}
+      <p class="meta unavailable">Peer-group alternative scope not available — no habitat data for this
+        airport yet (see data/raw/habitat/README.md).</p>
+    {% elif peer_result and peer_result.reason == "no_non_towered_candidates_with_habitat_data" %}
+      <p class="meta unavailable">Peer-group alternative scope not available — no other non-towered
+        airport in this set has habitat data yet.</p>
+    {% endif %}
   {% endif %}
 </div>
 

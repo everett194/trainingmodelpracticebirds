@@ -23,6 +23,11 @@
   .fact-strip .stat-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
   .fact-strip .stat-value { font-size: 1.3rem; font-weight: 700; }
   .unavailable { color: var(--muted); font-style: italic; }
+  .model-estimate { margin-bottom: 0.15rem; }
+  .raw-local { font-size: 0.78rem; color: var(--muted); }
+  .evidence-pill.sufficient { background: var(--lower-bg); color: var(--lower-text); }
+  .evidence-pill.wide { background: var(--sample-bg); color: var(--sample-text); border-color: var(--sample-border); }
+  .evidence-pill.national_only { background: var(--muted-cell-bg); }
 </style>
 
 <div class="card no-print">
@@ -89,20 +94,37 @@
     <div class="tier-heading">{{ tier.tier }} <span class="n-badge">(n={{ tier.n }}, scope: {{ tier.scope_label }})</span></div>
     {% if tier.taxon_rows %}
     <table>
-      <thead><tr><th>Species / group</th><th>Reports</th><th>Damaging / known</th></tr></thead>
+      <thead><tr><th>Species / group</th><th>Reports</th><th>Damaging / known</th><th>Evidence</th></tr></thead>
       <tbody>
         {% for row in tier.taxon_rows %}
         <tr class="{{ 'mammal-row' if row.is_mammal else '' }}">
           <td>{{ row.taxon }}</td>
           <td>{{ row.n_reports }}</td>
           <td class="{{ 'small-sample' if row.small_sample else '' }}">
-            {% if row.insufficient_evidence %}
+            {% if row.posterior_mean is defined and row.posterior_mean is not none %}
+              <div class="model-estimate">
+                {{ "%.0f%%"|format(row.posterior_mean * 100) }}
+                (95% credible interval {{ "%.0f%%"|format(row.posterior_ci_low * 100) }}-{{ "%.0f%%"|format(row.posterior_ci_high * 100) }})
+              </div>
+              <div class="raw-local">raw local: {{ row.n_damaging }}/{{ row.n_known_outcome }}
+                {% if row.damage_ci_low is not none %}
+                  (Wilson 95% CI {{ "%.0f%%"|format(row.damage_ci_low * 100) }}-{{ "%.0f%%"|format(row.damage_ci_high * 100) }})
+                {% endif %}
+              </div>
+            {% elif row.insufficient_evidence %}
               <span class="insufficient">insufficient evidence (n={{ row.n_known_outcome }})</span>
             {% else %}
               {{ row.n_damaging }}/{{ row.n_known_outcome }}
               ({{ "%.0f%%"|format(row.damage_share * 100) }},
               95% CI {{ "%.0f%%"|format(row.damage_ci_low * 100) }}-{{ "%.0f%%"|format(row.damage_ci_high * 100) }})
               {% if row.small_sample %}<span class="evidence-pill">small sample</span>{% endif %}
+            {% endif %}
+          </td>
+          <td>
+            {% if row.evidence_state %}
+              <span class="evidence-pill {{ row.evidence_state }}">MODEL OUTPUT: {{ {"sufficient": "SUFFICIENT", "wide": "WIDE", "national_only": "NATIONAL-ONLY"}[row.evidence_state] }}</span>
+            {% else %}
+              <span class="evidence-pill">{{ tier.tier }}</span>
             {% endif %}
           </td>
         </tr>
@@ -114,6 +136,26 @@
     {% endif %}
   {% endif %}
 {% endmacro %}
+
+{% if regional_vs_national %}
+<div class="card">
+  <h2 style="margin-top:0;">Regional vs. national</h2>
+  <div class="fact-strip">
+    <div><div class="stat-label">This airport</div>
+      <div class="stat-value">{{ "%.0f%%"|format(regional_vs_national.regional_rate * 100) }}</div>
+      <div class="meta">{{ regional_vs_national.d_regional }}/{{ regional_vs_national.n_regional }} damaging</div></div>
+    <div><div class="stat-label">National (same cohort)</div>
+      <div class="stat-value">{{ "%.1f%%"|format(regional_vs_national.national_rate * 100) }}</div>
+      <div class="meta">{{ regional_vs_national.d_national }}/{{ regional_vs_national.n_national }} damaging</div></div>
+    <div><div class="stat-label">Exact binomial test</div>
+      <div class="stat-value">p={{ "%.4f"|format(regional_vs_national.p_value) }}</div></div>
+  </div>
+  <p class="meta">Caveat: a gap between this airport's damage share and the national rate most likely
+    reflects <strong>reporting bias</strong> — minor strikes are more likely to go unreported at small,
+    uncontrolled fields than at busier or towered ones — rather than evidence that the birds here are
+    more dangerous. This test does not, and cannot, distinguish the two.</p>
+</div>
+{% endif %}
 
 <div class="card">
   <p class="meta">Cohort: <strong>{{ cohort_labels[cohort] }}</strong> — see <a href="/methods">Methods</a>.</p>

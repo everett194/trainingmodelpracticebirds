@@ -69,6 +69,7 @@ from birdstrikegeo.dashboard.evidence import assemble_evidence  # noqa: E402
 from birdstrikegeo.dashboard.exposure import compute_strike_rate  # noqa: E402
 from birdstrikegeo.dashboard.habitat import index_by_airport, load_habitat_features  # noqa: E402
 from birdstrikegeo.dashboard.peer_group import PEER_GROUP_MINIMUM_N, find_peer_airports  # noqa: E402
+from birdstrikegeo.dashboard.shrinkage import regional_vs_national_test  # noqa: E402
 from birdstrikegeo.dashboard.query import (  # noqa: E402
     COHORT_LABELS,
     filter_by_cohort,
@@ -376,7 +377,51 @@ def dashboard_index():
             data["atads_rows"], data["annual_rows"],
         )
 
-    actions = generate_actions(evidence["primary"]["taxon_rows"], scoped_rows)
+    # Mammal-inclusive, regardless of the user's "show mammals" display
+    # toggle - every action-panel total must sum to the SAME scoped_rows
+    # population the summary card shows, never a display-filtered subset
+    # of it (previously 17/41 vs the summary's 21/45, since actions used
+    # evidence["primary"]["taxon_rows"], which drops mammals by default).
+    action_taxon_rows = query_taxon_rows(
+        data["region_rows"], airports=primary_airports, months=filters["months"],
+        year_range=filters["year_range"], cohort=filters["cohort"],
+        grouped=filters["grouped"], include_mammals=True,
+    )
+    actions = generate_actions(action_taxon_rows, scoped_rows)
+
+    national_scoped = filter_by_scope(
+        filter_by_cohort(data["national_rows"], filters["cohort"]),
+        months=filters["months"], year_range=filters["year_range"],
+    )
+    national_known = [r for r in national_scoped if r.get("indicated_damage") in (0, 1)]
+    national_damaging = sum(1 for r in national_known if r["indicated_damage"] == 1)
+    regional_vs_national = regional_vs_national_test(len(known), n_damaging, len(national_known), national_damaging)
+
+    # Peer-group alternative scope (Task 6): for a thin single-airport
+    # selection, non-towered GA airports with similar habitat/size are
+    # an option alongside the regional/national fallback - same
+    # mechanism /gac uses, exposed here too since it applies just as
+    # well to the main dashboard's own single-airport view.
+    peer_result, peer_evidence = None, None
+    if filters["airport"] and total_reports < PEER_GROUP_MINIMUM_N:
+        peer_result = find_peer_airports(
+            filters["airport"], data["roster"], data["habitat_by_airport"],
+            airport_master_by_lid=data["airport_master_by_lid"],
+        )
+        if peer_result["peers"]:
+            peer_universe = filter_by_scope(
+                filter_by_cohort(data["national_rows"], filters["cohort"]),
+                airports=peer_result["peers"], months=filters["months"], year_range=filters["year_range"],
+            )
+            peer_evidence = {
+                "tier": "PEER GROUP STRIKES", "n": len(peer_universe),
+                "scope_label": f"{len(peer_result['peers'])} similar non-towered GA airports (by habitat/size)",
+                "taxon_rows": query_taxon_rows(
+                    data["national_rows"], airports=peer_result["peers"], months=filters["months"],
+                    year_range=filters["year_range"], cohort=filters["cohort"],
+                    grouped=filters["grouped"], include_mammals=filters["include_mammals"],
+                ),
+            }
 
     airports_with_data = sorted({r["airport_id"] for r in data["region_rows"]})
     airport_names = _airport_name_lookup(data["roster"])
@@ -386,6 +431,7 @@ def dashboard_index():
         total_reports=total_reports, species_id_share_value=species_id_share(scoped_rows),
         pct_known_damage=(len(known) / total_reports) if total_reports else None,
         n_damaging=n_damaging, month_chart=month_chart, exposure=exposure, actions=actions,
+        regional_vs_national=regional_vs_national, peer_result=peer_result, peer_evidence=peer_evidence,
         airports_with_data=airports_with_data, airport_names=airport_names,
         airport_sets=data["sets"],
         cohort_labels=COHORT_LABELS, period_options=PERIOD_OPTIONS,
@@ -790,7 +836,17 @@ def gac_index():
 
     local_scoped = filter_by_scope(filter_by_cohort(local_rows_all_cohorts, cohort), airports=[faa_lid])
     local_n = len(local_scoped)
-    actions = generate_actions(evidence["primary"]["taxon_rows"], local_scoped)
+    action_taxon_rows = query_taxon_rows(local_rows_all_cohorts, airports=[faa_lid], cohort=cohort, include_mammals=True)
+    actions = generate_actions(action_taxon_rows, local_scoped)
+
+    local_known = [r for r in local_scoped if r.get("indicated_damage") in (0, 1)]
+    local_damaging = sum(1 for r in local_known if r["indicated_damage"] == 1)
+    national_cohort_rows = filter_by_cohort(national_rows, cohort)
+    national_known = [r for r in national_cohort_rows if r.get("indicated_damage") in (0, 1)]
+    national_damaging = sum(1 for r in national_known if r["indicated_damage"] == 1)
+    regional_vs_national = regional_vs_national_test(
+        len(local_known), local_damaging, len(national_known), national_damaging,
+    )
 
     peer_result = {"peers": [], "reason": "airport_not_in_any_configured_set"}
     peer_evidence = None
@@ -816,7 +872,7 @@ def gac_index():
         runway_count=base["runway_counts"].get(faa_lid),
         habitat=base["habitat_by_airport"].get(faa_lid),
         evidence=evidence, local_n=local_n, peer_result=peer_result, peer_evidence=peer_evidence,
-        actions=actions,
+        actions=actions, regional_vs_national=regional_vs_national,
     )
 
 

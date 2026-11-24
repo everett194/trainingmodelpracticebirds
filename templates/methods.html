@@ -65,11 +65,63 @@
   <ul>
     <li><strong>Small sample</strong>: fewer than 20 known-outcome reports — the number is shown,
       flagged, not hidden.</li>
-    <li><strong>Insufficient evidence</strong>: fewer than 10 known-outcome reports — excluded from
-      any damage ranking or "sort to top," shown as "insufficient evidence," never as 0%.</li>
+    <li><strong>Insufficient evidence</strong>: fewer than 10 known-outcome reports, shown as
+      "insufficient evidence," never as 0% — this flat rule still applies to the regional/national
+      fallback tables and the peer-group table, but the main species table (below) replaces it with
+      the pooled model described next.</li>
   </ul>
   <p>Every damage share shown carries a Wilson 95% confidence interval, not just a point estimate —
      at n&lt;20 that interval is often wide enough on its own to make the small-sample flag obvious.</p>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;">The species damage-rate model (MODEL OUTPUT)</h2>
+  <p>Most individual species only have 1-8 reports at the regional or airport level — far too few to
+     say anything with a raw percentage. Rather than hide those species behind "insufficient evidence,"
+     the main species table borrows strength from two broader numbers that <em>are</em> well-measured:</p>
+  <ol>
+    <li>That species' own damage rate <strong>nationwide</strong>, for the same cohort (tens to
+      thousands of reports per species, nationally).</li>
+    <li>A single <strong>regional adjustment</strong> — one shared number, not one per species —
+      estimated from every report in the current regional scope pooled together, describing whether
+      this region's reports run a bit higher- or lower-damage than the national rate would predict.</li>
+  </ol>
+  <p>Those two combine into a starting estimate for each species ("the national rate, nudged by how
+     this region runs overall"), which is then updated with that species' own local reports — the more
+     local reports there are, the more the estimate moves toward the raw local rate; with zero local
+     reports, the estimate is exactly the region-adjusted national rate, no more and no less. This is a
+     standard statistical technique (empirical-Bayes shrinkage, via a Beta-Binomial model) — it does
+     not invent any report that wasn't actually filed; it just reads the real count against a more
+     stable backdrop than that one species' own thin sample could provide on its own.</p>
+  <p>Every pooled estimate is labeled <span class="evidence-pill">MODEL OUTPUT</span> and shown with a
+     95% credible interval, plus the raw local count and its own (unpooled) Wilson interval directly
+     underneath — so the model's estimate is never presented without the real, unmodeled number sitting
+     right next to it. Each species then gets one of three states:</p>
+  <ul>
+    <li><span class="evidence-pill sufficient">SUFFICIENT</span>: the pooled 95% interval is 30
+      percentage points wide or narrower — tight enough to read as a real estimate.</li>
+    <li><span class="evidence-pill wide">WIDE</span>: there's at least one local report, but the
+      interval is still wider than that — shown, clearly flagged, not hidden.</li>
+    <li><span class="evidence-pill national_only">NATIONAL-ONLY</span>: zero local reports for this
+      species — the number shown is purely the national rate adjusted for this region, with no local
+      corroboration at all yet.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;">Regional vs. national, and the seasonal-cluster check</h2>
+  <p>The "Regional vs. national" panel runs one exact statistical test (a binomial test) comparing the
+     region's overall damage share against the national rate for the same cohort. A statistically real
+     gap between the two most likely means <strong>reporting bias</strong> — minor strikes are easier
+     to skip reporting at a small, uncontrolled field than at a busier or towered one — not that the
+     local birds are inherently more dangerous. The dashboard cannot tell those two apart from strike
+     counts alone, and says so rather than picking one.</p>
+  <p>The action panel's seasonal-cluster check works the same way: a 2-month window is only flagged as
+     unusual if it both exceeds what a uniform spread across all 12 months would predict, AND a Monte
+     Carlo simulation (repeatedly scattering the same number of reports randomly across the year) shows
+     a window that heavy turning up by chance less than 10% of the time. A fixed rule like "flag any
+     window with 3 or more reports" used to fire even when 3 reports were actually <em>below</em> the
+     uniform expectation once the total report count grew — that's no longer possible.</p>
 </div>
 
 <div class="card">
