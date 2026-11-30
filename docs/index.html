@@ -28,9 +28,20 @@
   <p class="legend">
     <span style="background:#ffd400"></span>Runway 02/20 (3,000 × 100 ft turf)<br>
     <span style="background:#ff6b6b"></span>5 km ring<br>
-    <span style="background:#ffa94d"></span>13 km ring (wildlife-attractant zone, TODO: confirm FAA figure)
+    <span style="background:#ffa94d"></span>13 km ring (data-extent reference, not a regulatory line)
   </p>
-  <p class="muted">Runway coordinates: FAA data. Imagery: Esri World Imagery.</p>
+  <p class="muted">
+    Runway coordinates: cross-checked against AirNav, AirportGuide and
+    Wikipedia (all agree). Imagery: Esri World Imagery.<br>
+    FAA AC 150/5200-33C recommends <b>5 statute miles (&#8776;8 km)</b>
+    between an airport's Air Operations Area and a specific land use,
+    but only when that use would draw hazardous wildlife into or across
+    the approach/departure airspace - it is a conditional siting
+    criterion, not a blanket radius. The 13 km ring here is just this
+    project's outer data-clip boundary, not a verified regulatory
+    distance. See <code>docs/MIGRATION_NOTES.md</code> and
+    <code>docs/OVERNIGHT_REPORT.md</code> for sourcing.
+  </p>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -73,19 +84,70 @@
   const ring5  = L.circle(ARP, { radius: 5000,  color: '#ff6b6b', weight: 2, fill: false, dashArray: '6 6' }).addTo(map);
   const ring13 = L.circle(ARP, { radius: 13000, color: '#ffa94d', weight: 2, fill: false, dashArray: '6 6' }).addTo(map);
 
-  // Nearby features (approximate positions; replace with real polygons from MD iMAP / USFWS)
-  const features = L.layerGroup([
-    L.circleMarker([39.3060, -75.7930], { radius: 6, color: '#2f9e44', fillOpacity: 0.8 })
-      .bindPopup('<b>Millington Wildlife Management Area</b> (approx. location)<br>Managed wildlife habitat adjacent to the field. Key attractant to model.')
-  ]).addTo(map);
+  // Real Millington WMA boundary (MD iMAP Protected Lands FeatureServer,
+  // fetched src/fetch_esri_layers.py - see data/SOURCES.md), replacing
+  // the earlier approximate marker.
+  const wmaLayer = L.layerGroup().addTo(map);
+  fetch('data/millington_wma.geojson').then(r => r.json()).then(geojson => {
+    L.geoJSON(geojson, {
+      style: { color: '#2f9e44', weight: 2, fillColor: '#2f9e44', fillOpacity: 0.25 },
+      onEachFeature: (f, layer) => layer.bindPopup(
+        '<b>Millington Wildlife Management Area</b><br>Managed by: ' +
+        (f.properties.ManagedBy || 'Maryland DNR') +
+        '<br>Source: MD iMAP Protected Lands (real boundary, not approximate)'
+      )
+    }).addTo(wmaLayer);
+  }).catch(() => console.warn('Could not load millington_wma.geojson'));
 
-  // TODO (via fetch script): add USFWS National Wetlands Inventory, NLCD land cover,
-  // FAA wildlife strike points and bird-observation points as GeoJSON overlays.
+  // Wetlands (USFWS National Wetlands Inventory, filtered to >1 acre
+  // fragments within 13km for display size - see data/SOURCES.md)
+  const wetlandsLayer = L.layerGroup();
+  fetch('data/wetlands_md1_13km.geojson').then(r => r.json()).then(geojson => {
+    L.geoJSON(geojson, {
+      style: { color: '#0c8599', weight: 1, fillColor: '#15aabf', fillOpacity: 0.35 },
+      onEachFeature: (f, layer) => layer.bindPopup(
+        (f.properties.WETLAND_TYPE || 'Wetland') + '<br>' +
+        (f.properties.ACRES ? f.properties.ACRES.toFixed(1) + ' acres' : '')
+      )
+    }).addTo(wetlandsLayer);
+  }).catch(() => console.warn('Could not load wetlands_md1_13km.geojson'));
+
+  // Water (MD iMAP rivers/streams + lakes within 13km)
+  const waterLayer = L.layerGroup();
+  Promise.all([
+    fetch('data/streams_md1_13km.geojson').then(r => r.json()),
+    fetch('data/lakes_md1_13km.geojson').then(r => r.json())
+  ]).then(([streams, lakes]) => {
+    L.geoJSON(streams, { style: { color: '#1c7ed6', weight: 2 } }).addTo(waterLayer);
+    L.geoJSON(lakes, { style: { color: '#1c7ed6', weight: 1, fillColor: '#4dabf7', fillOpacity: 0.5 } }).addTo(waterLayer);
+  }).catch(() => console.warn('Could not load water layers'));
+
+  // Other protected land within 13km (DNR-owned land, easements, etc. -
+  // same source as Millington WMA, minus Millington itself)
+  const protectedLandLayer = L.layerGroup();
+  fetch('data/protected_land_md1_13km.geojson').then(r => r.json()).then(geojson => {
+    const others = { ...geojson, features: geojson.features.filter(f => f.properties.DNRName !== 'MILLINGTON WMA') };
+    L.geoJSON(others, {
+      style: { color: '#5c940d', weight: 1, fillColor: '#74b816', fillOpacity: 0.2 },
+      onEachFeature: (f, layer) => layer.bindPopup(
+        '<b>' + (f.properties.DNRName || 'Protected land') + '</b><br>' + (f.properties.DNRType || '')
+      )
+    }).addTo(protectedLandLayer);
+  }).catch(() => console.warn('Could not load protected_land_md1_13km.geojson'));
+
+  // No FAA wildlife-strike or bird-observation points are overlaid: this
+  // project's FAA strike data has zero real records within 13km of MD1
+  // (checked directly against data/birdstrikegeo.db - see
+  // docs/OVERNIGHT_REPORT.md), so there is nothing real to plot here.
 
   L.control.layers(
     { 'Esri World Imagery': imagery, 'Esri Topographic': topo },
     { 'Place labels': labels, 'Runway 02/20': runway, 'Airport ref. point': arp,
-      '5 km ring': ring5, '13 km ring': ring13, 'Nearby habitat': features },
+      '5 km ring': ring5, '13 km ring': ring13,
+      'Millington WMA (real boundary)': wmaLayer,
+      'Wetlands (USFWS NWI, >1 acre)': wetlandsLayer,
+      'Water (streams & lakes)': waterLayer,
+      'Other protected land': protectedLandLayer },
     { collapsed: false, position: 'topright' }
   ).addTo(map);
 
