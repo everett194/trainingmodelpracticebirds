@@ -38,3 +38,16 @@ h3
 # Sunrise/sunset (dawn/dusk features) - computed from date + coordinates
 # rather than fixed clock hours.
 astral
+
+# Satellite habitat analysis (src/habitat/) - NAIP imagery via Microsoft
+# Planetary Computer's STAC API, raster I/O, and a segmentation model.
+# Installing these pulled in a newer torch/torchvision (2.15.0/0.29.2)
+# than this file previously implied as a floor - full test suite (345
+# tests) re-verified passing after the upgrade. Pinned to what was
+# actually installed and tested in this environment (macOS, Python
+# 3.12, Apple Silicon/MPS) on 2026-11-30.
+rasterio==1.5.2
+pystac-client==0.9.1
+planetary-computer==1.0.0
+segmentation-models-pytorch==0.6.0
+torchvision==0.29.2

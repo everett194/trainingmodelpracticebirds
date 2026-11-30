@@ -39,3 +39,13 @@ Fetched by `src/fetch_esri_layers.py` unless noted otherwise.
 - **Features returned:** 6
 - **Attribution:** MD iMAP, DNR, SHA, USGS
 - **Saved to:** `data/raw/md_lakes_detailed_near_md1.geojson` (gitignored - re-run this script to regenerate)
+
+## FAA airport record (via US DOT NTAD hosted mirror) — Massey Aerodrome (MD1)
+
+- **Source URL:** https://geo.dot.gov/server/rest/services/hosted/Airports_/FeatureServer/0/query
+- **Fetch date:** 2026-11-30
+- **Query:** `LOC_ID='MD1'`
+- **Features returned:** 1 (MASSEY AERODROME, Kent Co., MD; ARP lon/lat -75.79938888931623, 39.29936111115066 — matches this project's existing ARP to within ~0.1 m)
+- **Note:** The FAA's own legacy ADDS/UDDS web-app URLs were permanently retired 2026-10-01 per FAA notice AIS 26-01; this US DOT NTAD-hosted mirror of the same NASR-derived airport data is what's actually reachable as of this fetch. No ArcGIS-hosted runway-geometry layer was found in this same service (only the `Airports` point layer) — runway end coordinates still rest on the AirNav/AirportGuide/Wikipedia cross-check from the prior session, not this source.
+- **Attribution:** FAA National Airspace System Resource aeronautical data, via US DOT National Transportation Atlas Database (NTAD)
+- **Saved to:** `data/raw/airports/dot_faa_airport_md1.geojson` (small; not gitignored — includes based-aircraft counts and other airport-level fields not yet used elsewhere in this repo; could feed the existing `data/raw/airports/nasr_airport_master.csv` template in a future session — out of scope for tonight's habitat-analysis task)
