@@ -4,7 +4,117 @@ A portfolio/educational geospatial machine-learning project exploring
 reported wildlife strikes to aircraft and bird-migration monitoring
 data. **Not operational aviation-safety software.**
 
+This repo has two parts: a single-airport pilot demo (this section,
+Massey Aerodrome) showing what the geospatial side looks like end to
+end at one real GA field, and the broader multi-airport modeling system
+described after it (damage-probability model + bird-hazard activity
+index, see "The broader BirdStrikeGeo system" below).
+
 ---
+
+## Pilot site: Massey Aerodrome (MD1)
+
+![Massey Aerodrome (MD1): turf runway 02/20 bordered by farmland, forest and the Millington Wildlife Management Area](docs/img/massey-map-google.png)
+*Massey Aerodrome (MD1), Kent County, Maryland. The runway sits between open cropland, a forest edge and the Millington Wildlife Management Area — a typical GA bird-strike setting. Imagery © Google.*
+
+### Problem
+
+Bird strikes at small general aviation fields are underreported and
+largely untooled: most wildlife-hazard analysis targets large
+towered airports, leaving fields like Massey Aerodrome (MD1) — a
+privately-owned, 3,000 ft turf strip on Maryland's Eastern Shore —
+without any geospatial picture of what's actually around them.
+
+### What it does
+
+For this one airport, this project assembles a real geospatial and
+ecological picture instead of a guess:
+
+- A Leaflet map (Esri World Imagery basemap) with the runway, airport
+  reference point, and 5 km / 13 km reference rings, built from
+  coordinates cross-checked across three independent sources.
+- Real, live-fetched public layers clipped to 13 km around MD1: the
+  **actual Millington Wildlife Management Area boundary** (not a
+  guessed marker), USFWS National Wetlands Inventory wetlands, and
+  MD iMAP streams/lakes — each toggleable.
+- A seasonal info panel summarizing cited bird-migration/activity
+  research for this specific location and time of year (see
+  `docs/MIGRATION_NOTES.md`).
+
+![Final layered map: Millington WMA boundary, wetlands, streams, lakes and reference rings around MD1](docs/img/massey-layers.png)
+*The same map with every real data layer switched on and zoomed out to the 13 km data-extent ring.*
+
+### Live map
+
+**[View the interactive map](https://everett194.github.io/trainingmodelpracticebirds/)**
+(GitHub Pages, served from this branch's `/docs` folder — enabled
+2026-11-30; if the link 404s, Pages can take a few minutes to build
+after being turned on).
+
+### Data sources (Massey pilot)
+
+| Source | What | How it's joined |
+|---|---|---|
+| AirNav / AirportGuide / Wikipedia | MD1 identity, coordinates, runway | Cross-checked, not independently re-derived from a live FAA ArcGIS feed (none could be reached — see `docs/OVERNIGHT_REPORT.md`) |
+| [MD iMAP Protected Lands](https://mdgeodata.md.gov/imap/rest/services/Environment/MD_ProtectedLands/FeatureServer) | Millington WMA real boundary + other nearby protected land | Fetched live via `src/fetch_esri_layers.py`, clipped to 13 km, simplified for display |
+| [USFWS National Wetlands Inventory](https://fwspublicservices.wim.usgs.gov/wetlandsmapservice/rest/services/Wetlands/MapServer) | Wetlands (>1 acre fragments shown) | Same pipeline |
+| [MD iMAP Hydrology](https://mdgeodata.md.gov/imap/rest/services/Hydrology/MD_Waterbodies/FeatureServer) | Streams, lakes | Same pipeline |
+| This project's own `data/birdstrikegeo.db` | FAA GA strike records, MD+DE | Queried directly — see Results below |
+| Public research (BirdCast, eBird, Maryland DNR, USFWS, FAA/academic literature) | Migration timing, species risk context | `docs/MIGRATION_NOTES.md`, every claim cited |
+
+Full provenance (exact URL + fetch date + feature count per layer):
+`data/SOURCES.md`.
+
+### Results (real numbers only; nothing below is modeled or estimated)
+
+- **Zero** FAA-reported wildlife strikes at MD1 itself, and **zero**
+  within 13 km of it, in this project's own consolidated strike
+  database — checked directly, not assumed.
+- **380** real, geolocated FAA-reported GA wildlife strikes across
+  Maryland + Delaware combined (not MD1-specific — see
+  `docs/MIGRATION_NOTES.md` §1 for why that distinction matters).
+  Most frequently reported species in that regional population: gulls,
+  Canada goose, European starling, turkey vulture, American kestrel.
+- Millington WMA (bordering MD1's runway) has **175+ eBird species**
+  recorded across its 9 hotspots and is a National Audubon **Important
+  Bird Area** — real, cited figures, not this project's estimate.
+- Everything else on the map (wetland/water/protected-land geometry) is
+  the actual shape returned by the live government services listed
+  above, simplified only for file size, never altered in substance.
+
+### Limitations (Massey pilot)
+
+- GA strike reporting is voluntary and underreported — the "zero
+  strikes at MD1" result above reflects *reporting*, not necessarily
+  *absence of risk*.
+- Bird-observation coverage this close to a small, non-towered field is
+  sparse; eBird/DNR data describes Millington WMA generally, not MD1's
+  immediate airspace.
+- No live FAA ArcGIS airport/runway layer could be reached to
+  independently re-verify MD1's coordinates (worked around via
+  cross-checking three other public sources instead — see
+  `docs/OVERNIGHT_REPORT.md`).
+- The seasonal panel is a synthesis of cited public sources, not a
+  trained or validated model — several rows are explicitly marked
+  "inference" rather than "sourced" (see `docs/MIGRATION_NOTES.md` §7).
+- See "Scientific limitations" further below for limitations that apply
+  to the broader project too.
+
+### Next steps
+
+- Add NLCD land-cover context (raster; needs a tile/image-service
+  integration this pass didn't have time to build — see
+  `docs/OVERNIGHT_REPORT.md` TODOs).
+- Partner with Massey Aerodrome's operator for any local wildlife
+  observations not in any public database.
+- Re-attempt a live FAA ADDS/NASR ArcGIS feed for independent airport
+  data verification.
+- Get the full list of Millington WMA's 9 eBird hotspots (only 1 was
+  identified this pass).
+
+---
+
+## The broader BirdStrikeGeo system
 
 ## The problem
 

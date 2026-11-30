@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BirdStrikeGeo · Massey Aerodrome (MD1)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  html, body { margin: 0; height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  #map { position: absolute; inset: 0; }
+  .panel {
+    position: absolute; top: 12px; left: 56px; z-index: 1000; max-width: 320px;
+    background: rgba(255,255,255,0.95); border-radius: 8px; padding: 12px 14px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.25); font-size: 13px; line-height: 1.4;
+  }
+  .panel h1 { font-size: 16px; margin: 0 0 4px; }
+  .panel p { margin: 4px 0; color: #333; }
+  .panel .muted { color: #777; font-size: 11px; }
+  .legend span { display: inline-block; width: 12px; height: 3px; margin-right: 6px; vertical-align: middle; }
+  .rwy-label { background: none; border: none; box-shadow: none; color: #fff; font-weight: 700; text-shadow: 0 0 3px #000; }
+  .season-panel {
+    position: absolute; bottom: 12px; left: 56px; z-index: 1000; max-width: 340px;
+    background: rgba(255,255,255,0.95); border-radius: 8px; padding: 10px 14px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.25); font-size: 12px; line-height: 1.4;
+  }
+  .season-panel select { font-size: 12px; margin-bottom: 4px; }
+  .season-panel .conf { font-weight: 600; }
+  .season-panel .conf.sourced { color: #2f9e44; }
+  .season-panel .conf.inference { color: #e8590c; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="panel">
+  <h1>BirdStrikeGeo · Massey Aerodrome (MD1)</h1>
+  <p>Bird-strike risk context for a general aviation turf field on Maryland's Eastern Shore, bordered by farmland, forest and the Millington Wildlife Management Area.</p>
+  <p class="legend">
+    <span style="background:#ffd400"></span>Runway 02/20 (3,000 × 100 ft turf)<br>
+    <span style="background:#ff6b6b"></span>5 km ring<br>
+    <span style="background:#ffa94d"></span>13 km ring (data-extent reference, not a regulatory line)
+  </p>
+  <p class="muted">
+    Runway coordinates: cross-checked against AirNav, AirportGuide and
+    Wikipedia (all agree). Imagery: Esri World Imagery.<br>
+    FAA AC 150/5200-33C recommends <b>5 statute miles (&#8776;8 km)</b>
+    between an airport's Air Operations Area and a specific land use,
+    but only when that use would draw hazardous wildlife into or across
+    the approach/departure airspace - it is a conditional siting
+    criterion, not a blanket radius. The 13 km ring here is just this
+    project's outer data-clip boundary, not a verified regulatory
+    distance. See <code>docs/MIGRATION_NOTES.md</code> and
+    <code>docs/OVERNIGHT_REPORT.md</code> for sourcing.
+  </p>
+</div>
+
+<div class="season-panel">
+  <select id="monthSelect"></select>
+  <div id="monthNote"></div>
+  <div class="muted">Synthesized from cited public sources - full citations and
+    confidence notes in <code>docs/MIGRATION_NOTES.md</code> &sect;7. Not a
+    validated risk model.</div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  // Airport reference point + runway ends from FAA airport data (NASR)
+  const ARP   = [39.299361, -75.799389];   // 39-17-57.70N 075-47-57.80W
+  const RWY02 = [39.295364, -75.800706];   // 39-17-43.31N 075-48-02.54W
+  const RWY20 = [39.303342, -75.798056];   // 39-18-12.03N 075-47-53.00W
+
+  const map = L.map('map', { zoomControl: true }).setView(ARP, 15);
+
+  const imagery = L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    { maxZoom: 19, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community' }
+  ).addTo(map);
+
+  const labels = L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+    { maxZoom: 19, attribution: 'Labels &copy; Esri' }
+  ).addTo(map);
+
+  const topo = L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+    { maxZoom: 19, attribution: 'Tiles &copy; Esri' }
+  );
+
+  // Runway
+  const runway = L.polyline([RWY02, RWY20], { color: '#ffd400', weight: 8, opacity: 0.9 })
+    .bindPopup('<b>Runway 02/20</b><br>3,000 × 100 ft turf<br>Rwy 20 displaced threshold 120 ft')
+    .addTo(map);
+  L.marker(RWY02, { icon: L.divIcon({ className: 'rwy-label', html: '02', iconSize: [20, 14] }) }).addTo(map);
+  L.marker(RWY20, { icon: L.divIcon({ className: 'rwy-label', html: '20', iconSize: [20, 14] }) }).addTo(map);
+
+  // Airport reference point
+  const arp = L.circleMarker(ARP, { radius: 6, color: '#fff', fillColor: '#1c7ed6', fillOpacity: 1, weight: 2 })
+    .bindPopup('<b>Massey Aerodrome (MD1)</b><br>Elev 73 ft MSL<br>33541 Maryland Line Rd, Massey, MD')
+    .addTo(map);
+
+  // Buffer rings
+  const ring5  = L.circle(ARP, { radius: 5000,  color: '#ff6b6b', weight: 2, fill: false, dashArray: '6 6' }).addTo(map);
+  const ring13 = L.circle(ARP, { radius: 13000, color: '#ffa94d', weight: 2, fill: false, dashArray: '6 6' }).addTo(map);
+
+  // Real Millington WMA boundary (MD iMAP Protected Lands FeatureServer,
+  // fetched src/fetch_esri_layers.py - see data/SOURCES.md), replacing
+  // the earlier approximate marker.
+  const wmaLayer = L.layerGroup().addTo(map);
+  fetch('data/millington_wma.geojson').then(r => r.json()).then(geojson => {
+    L.geoJSON(geojson, {
+      style: { color: '#2f9e44', weight: 2, fillColor: '#2f9e44', fillOpacity: 0.25 },
+      onEachFeature: (f, layer) => layer.bindPopup(
+        '<b>Millington Wildlife Management Area</b><br>Managed by: ' +
+        (f.properties.ManagedBy || 'Maryland DNR') +
+        '<br>Source: MD iMAP Protected Lands (real boundary, not approximate)'
+      )
+    }).addTo(wmaLayer);
+  }).catch(() => console.warn('Could not load millington_wma.geojson'));
+
+  // Wetlands (USFWS National Wetlands Inventory, filtered to >1 acre
+  // fragments within 13km for display size - see data/SOURCES.md)
+  const wetlandsLayer = L.layerGroup();
+  fetch('data/wetlands_md1_13km.geojson').then(r => r.json()).then(geojson => {
+    L.geoJSON(geojson, {
+      style: { color: '#0c8599', weight: 1, fillColor: '#15aabf', fillOpacity: 0.35 },
+      onEachFeature: (f, layer) => layer.bindPopup(
+        (f.properties.WETLAND_TYPE || 'Wetland') + '<br>' +
+        (f.properties.ACRES ? f.properties.ACRES.toFixed(1) + ' acres' : '')
+      )
+    }).addTo(wetlandsLayer);
+  }).catch(() => console.warn('Could not load wetlands_md1_13km.geojson'));
+
+  // Water (MD iMAP rivers/streams + lakes within 13km)
+  const waterLayer = L.layerGroup();
+  Promise.all([
+    fetch('data/streams_md1_13km.geojson').then(r => r.json()),
+    fetch('data/lakes_md1_13km.geojson').then(r => r.json())
+  ]).then(([streams, lakes]) => {
+    L.geoJSON(streams, { style: { color: '#1c7ed6', weight: 2 } }).addTo(waterLayer);
+    L.geoJSON(lakes, { style: { color: '#1c7ed6', weight: 1, fillColor: '#4dabf7', fillOpacity: 0.5 } }).addTo(waterLayer);
+  }).catch(() => console.warn('Could not load water layers'));
+
+  // Other protected land within 13km (DNR-owned land, easements, etc. -
+  // same source as Millington WMA, minus Millington itself)
+  const protectedLandLayer = L.layerGroup();
+  fetch('data/protected_land_md1_13km.geojson').then(r => r.json()).then(geojson => {
+    const others = { ...geojson, features: geojson.features.filter(f => f.properties.DNRName !== 'MILLINGTON WMA') };
+    L.geoJSON(others, {
+      style: { color: '#5c940d', weight: 1, fillColor: '#74b816', fillOpacity: 0.2 },
+      onEachFeature: (f, layer) => layer.bindPopup(
+        '<b>' + (f.properties.DNRName || 'Protected land') + '</b><br>' + (f.properties.DNRType || '')
+      )
+    }).addTo(protectedLandLayer);
+  }).catch(() => console.warn('Could not load protected_land_md1_13km.geojson'));
+
+  // No FAA wildlife-strike or bird-observation points are overlaid: this
+  // project's FAA strike data has zero real records within 13km of MD1
+  // (checked directly against data/birdstrikegeo.db - see
+  // docs/OVERNIGHT_REPORT.md), so there is nothing real to plot here.
+
+  L.control.layers(
+    { 'Esri World Imagery': imagery, 'Esri Topographic': topo },
+    { 'Place labels': labels, 'Runway 02/20': runway, 'Airport ref. point': arp,
+      '5 km ring': ring5, '13 km ring': ring13,
+      'Millington WMA (real boundary)': wmaLayer,
+      'Wetlands (USFWS NWI, >1 acre)': wetlandsLayer,
+      'Water (streams & lakes)': waterLayer,
+      'Other protected land': protectedLandLayer },
+    { collapsed: false, position: 'topright' }
+  ).addTo(map);
+
+  L.control.scale({ imperial: true, metric: true }).addTo(map);
+
+  // Seasonal risk calendar - mirrors docs/MIGRATION_NOTES.md section 7
+  // exactly (synthesis of cited public sources, not a trained model
+  // output). Each entry's "confidence" reflects whether MIGRATION_NOTES
+  // marks that row as directly sourced or as inference/TODO - keep this
+  // in sync with that file if it changes.
+  const SEASONAL_CALENDAR = {
+    0: { note: 'Canada geese present (winter range). Maryland DNR midwinter waterfowl survey conducted this month.', confidence: 'sourced' },
+    1: { note: 'Canada geese begin departing toward ~March; spring migration onset not separately confirmed.', confidence: 'inference' },
+    2: { note: 'Canada geese largely departed by end of month. Spring migration onset timing not separately confirmed.', confidence: 'inference' },
+    3: { note: 'Spring landbird migration likely active regionally (Millington WMA has 175+ eBird species) - no month-specific count found.', confidence: 'inference' },
+    4: { note: 'Spring landbird migration likely active regionally - no month-specific count found.', confidence: 'inference' },
+    5: { note: 'Breeding season for resident/short-distance species; lowest expected migratory activity (general convention, not separately verified for MD1).', confidence: 'inference' },
+    6: { note: 'Breeding season for resident/short-distance species; lowest expected migratory activity (general convention, not separately verified for MD1).', confidence: 'inference' },
+    7: { note: 'Core BirdCast nocturnal fall migration season begins (Aug 1 per one cited year - verify current season dates at birdcast.info).', confidence: 'sourced' },
+    8: { note: 'Fall nocturnal migration active. Canada geese begin arriving on the Eastern Shore late this month.', confidence: 'sourced' },
+    9: { note: 'Fall nocturnal migration continues (BirdCast season through ~Nov 15 per one cited year).', confidence: 'sourced' },
+    10: { note: 'Canada goose numbers typically peak this month. Goose hunting season opens (exact dates vary by year).', confidence: 'sourced' },
+    11: { note: 'Canada geese remain at high numbers; goose hunting season continues into January.', confidence: 'sourced' },
+  };
+  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const monthSelect = document.getElementById('monthSelect');
+  monthNames.forEach((name, i) => {
+    const opt = document.createElement('option');
+    opt.value = i; opt.textContent = name;
+    monthSelect.appendChild(opt);
+  });
+  const today = new Date();
+  monthSelect.value = today.getMonth();
+  function renderMonth() {
+    const entry = SEASONAL_CALENDAR[Number(monthSelect.value)];
+    document.getElementById('monthNote').innerHTML =
+      entry.note + ' <span class="conf ' + entry.confidence + '">(' + entry.confidence + ')</span>';
+  }
+  monthSelect.addEventListener('change', renderMonth);
+  renderMonth();
+  // Nightly nocturnal-migration timing applies regardless of month
+  // (peak ~2-3h after local sunset) - see MIGRATION_NOTES.md section 2.
+</script>
+</body>
+</html>

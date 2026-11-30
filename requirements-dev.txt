@@ -9,3 +9,9 @@ ruff
 # src/birdstrikegeo/evaluation/explainability.py). Not required for the
 # core pipeline or test suite to pass.
 shap
+
+# Static screenshot export of docs/index.html (see
+# scripts/screenshot_massey_map.py). Not required for the core pipeline
+# or test suite. After installing, also run once:
+#   playwright install chromium
+playwright

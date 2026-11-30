@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}GAC airport briefing — BirdStrikeNet{% endblock %}
+{% block heading %}BirdStrikeNet — GAC airport briefing{% endblock %}
+{% block subheading %}
+  Bird-strike evidence for one non-towered GA airport — the fields GAC's remote digital tower
+  (camera mast, ADS-B, 24/7 radio transcription, remote tower center, pilot app) targets.
+  Historical analysis only — not a real-time or operational safety tool.
+{% endblock %}
+{% block content %}
+<style>
+  .tier-heading { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent);
+    font-weight: 700; margin: 1.25rem 0 0.4rem; }
+  .n-badge { font-size: 0.72rem; color: var(--muted); font-weight: 400; text-transform: none; letter-spacing: 0; }
+  .evidence-pill { display: inline-block; font-size: 0.65rem; padding: 0.1rem 0.5rem; border-radius: 999px;
+    background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
+  .small-sample { opacity: 0.75; }
+  .insufficient { color: var(--muted); font-style: italic; }
+  .mammal-row { opacity: 0.85; }
+  .action-card { border-left: 4px solid var(--accent); }
+  .action-category { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .action-citations a { font-size: 0.78rem; margin-right: 0.75rem; }
+  .fact-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; }
+  .fact-strip .stat-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .fact-strip .stat-value { font-size: 1.3rem; font-weight: 700; }
+  .unavailable { color: var(--muted); font-style: italic; }
+  .model-estimate { margin-bottom: 0.15rem; }
+  .raw-local { font-size: 0.78rem; color: var(--muted); }
+  .evidence-pill.sufficient { background: var(--lower-bg); color: var(--lower-text); }
+  .evidence-pill.wide { background: var(--sample-bg); color: var(--sample-text); border-color: var(--sample-border); }
+  .evidence-pill.national_only { background: var(--muted-cell-bg); }
+</style>
+
+<div class="card no-print">
+  <form method="get" action="/gac" style="display:flex; gap:0.75rem; align-items:end; flex-wrap:wrap;">
+    <div class="field" style="flex:1 1 220px; margin-bottom:0;">
+      <label>FAA location identifier <span class="hint">(any airport — not limited to a curated set)</span></label>
+      <input type="text" name="airport" value="{{ lid_param or '' }}" placeholder="e.g. K58M, KESN, or any FAA LID">
+    </div>
+    <div class="field" style="flex:0 0 140px;">
+      <button type="submit">Look up</button>
+    </div>
+  </form>
+  {% if airport_sets %}
+    <p class="meta">Or browse a curated set:
+      {% for s in airport_sets %}
+        <a href="/?airport_set={{ s.set_id }}">{{ s.label }} ({{ s.airports|length }} airports)</a>{{ ", " if not loop.last else "" }}
+      {% endfor %}
+      on the main <a href="/">Dashboard</a>.
+    </p>
+  {% endif %}
+</div>
+
+{% if lookup_error %}
+  <div class="error">{{ lookup_error }}</div>
+{% endif %}
+
+{% if airport %}
+<div class="card">
+  <h2 style="margin-top:0;">{{ airport.name or airport.faa_lid }} ({{ airport.faa_lid }})</h2>
+  <p class="meta">
+    {% if airport.municipality %}{{ airport.municipality }}{% if airport.county %}, {{ airport.county }}{% endif %} — {% endif %}
+    resolved from {{ "a curated airport set" if airport.source == "airport_set" else "the FAA NASR/5010 airport master extract" }}.
+    {% if owning_set_id %}Part of the <a href="/?airport_set={{ owning_set_id }}">{{ owning_set_id }}</a> set.
+    {% else %}Not part of any configured airport set — regional pooling isn't available, only local + national.{% endif %}
+  </p>
+
+  <div class="fact-strip">
+    <div><div class="stat-label">Control tower</div>
+      <div class="stat-value">
+        {% if airport.towered is none %}<span class="unavailable">unknown</span>
+        {% elif airport.towered %}Yes{% else %}No{% endif %}
+      </div></div>
+    <div><div class="stat-label">Runways</div>
+      <div class="stat-value">{{ runway_count if runway_count is not none else "—" }}</div></div>
+    <div><div class="stat-label">Based aircraft (total)</div>
+      <div class="stat-value">
+        {{ airport_master.based_aircraft.total if airport_master and airport_master.based_aircraft and airport_master.based_aircraft.total is not none else "—" }}
+      </div></div>
+    <div><div class="stat-label">Distance to open water</div>
+      <div class="stat-value">{{ "%.1f km"|format(habitat.water_distance_km) if habitat and habitat.water_distance_km is not none else "—" }}</div></div>
+    <div><div class="stat-label">Wetland/ag land cover (5 km)</div>
+      <div class="stat-value">{{ "%.0f%%"|format(habitat.wetland_ag_share_5km * 100) if habitat and habitat.wetland_ag_share_5km is not none else "—" }}</div></div>
+  </div>
+  {% if not airport_master %}
+    <p class="meta unavailable">Tower/runway/based-aircraft data not available — see data/raw/airports/README.md.</p>
+  {% endif %}
+  {% if not habitat %}
+    <p class="meta unavailable">Habitat data not available — see data/raw/habitat/README.md.</p>
+  {% endif %}
+</div>
+
+{% macro taxon_table(tier) %}
+  {% if tier %}
+    <div class="tier-heading">{{ tier.tier }} <span class="n-badge">(n={{ tier.n }}, scope: {{ tier.scope_label }})</span></div>
+    {% if tier.taxon_rows %}
+    <table>
+      <thead><tr><th>Species / group</th><th>Reports</th><th>Damaging / known</th><th>Evidence</th></tr></thead>
+      <tbody>
+        {% for row in tier.taxon_rows %}
+        <tr class="{{ 'mammal-row' if row.is_mammal else '' }}">
+          <td>{{ row.taxon }}</td>
+          <td>{{ row.n_reports }}</td>
+          <td class="{{ 'small-sample' if row.small_sample else '' }}">
+            {% if row.posterior_mean is defined and row.posterior_mean is not none %}
+              <div class="model-estimate">
+                {{ "%.0f%%"|format(row.posterior_mean * 100) }}
+                (95% credible interval {{ "%.0f%%"|format(row.posterior_ci_low * 100) }}-{{ "%.0f%%"|format(row.posterior_ci_high * 100) }})
+              </div>
+              <div class="raw-local">raw local: {{ row.n_damaging }}/{{ row.n_known_outcome }}
+                {% if row.damage_ci_low is not none %}
+                  (Wilson 95% CI {{ "%.0f%%"|format(row.damage_ci_low * 100) }}-{{ "%.0f%%"|format(row.damage_ci_high * 100) }})
+                {% endif %}
+              </div>
+            {% elif row.insufficient_evidence %}
+              <span class="insufficient">insufficient evidence (n={{ row.n_known_outcome }})</span>
+            {% else %}
+              {{ row.n_damaging }}/{{ row.n_known_outcome }}
+              ({{ "%.0f%%"|format(row.damage_share * 100) }},
+              95% CI {{ "%.0f%%"|format(row.damage_ci_low * 100) }}-{{ "%.0f%%"|format(row.damage_ci_high * 100) }})
+              {% if row.small_sample %}<span class="evidence-pill">small sample</span>{% endif %}
+            {% endif %}
+          </td>
+          <td>
+            {% if row.evidence_state %}
+              <span class="evidence-pill {{ row.evidence_state }}">MODEL OUTPUT: {{ {"sufficient": "SUFFICIENT", "wide": "WIDE", "national_only": "NATIONAL-ONLY"}[row.evidence_state] }}</span>
+            {% else %}
+              <span class="evidence-pill">{{ tier.tier }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p class="meta">No reports in this scope.</p>
+    {% endif %}
+  {% endif %}
+{% endmacro %}
+
+{% if regional_vs_national %}
+<div class="card">
+  <h2 style="margin-top:0;">Regional vs. national</h2>
+  <div class="fact-strip">
+    <div><div class="stat-label">This airport</div>
+      <div class="stat-value">{{ "%.0f%%"|format(regional_vs_national.regional_rate * 100) }}</div>
+      <div class="meta">{{ regional_vs_national.d_regional }}/{{ regional_vs_national.n_regional }} damaging</div></div>
+    <div><div class="stat-label">National (same cohort)</div>
+      <div class="stat-value">{{ "%.1f%%"|format(regional_vs_national.national_rate * 100) }}</div>
+      <div class="meta">{{ regional_vs_national.d_national }}/{{ regional_vs_national.n_national }} damaging</div></div>
+    <div><div class="stat-label">Exact binomial test</div>
+      <div class="stat-value">p={{ "%.4f"|format(regional_vs_national.p_value) }}</div></div>
+  </div>
+  <p class="meta">Caveat: a gap between this airport's damage share and the national rate most likely
+    reflects <strong>reporting bias</strong> — minor strikes are more likely to go unreported at small,
+    uncontrolled fields than at busier or towered ones — rather than evidence that the birds here are
+    more dangerous. This test does not, and cannot, distinguish the two.</p>
+</div>
+{% endif %}
+
+<div class="card">
+  <p class="meta">Cohort: <strong>{{ cohort_labels[cohort] }}</strong> — see <a href="/methods">Methods</a>.</p>
+  {{ taxon_table(evidence.primary) }}
+  {% if evidence.regional %}
+    <p class="warn">Fewer than 10 reports at this airport — showing regional and national context below.</p>
+    {{ taxon_table(evidence.regional) }}
+    {{ taxon_table(evidence.national) }}
+  {% endif %}
+
+  {% if local_n < 10 %}
+    {% if peer_evidence %}
+      <p class="warn">
+        Fewer than 10 local reports — also showing a peer group of non-towered GA airports with similar
+        habitat (distance to water, wetland/ag land cover) and size, independent of region.
+      </p>
+      {{ taxon_table(peer_evidence) }}
+    {% elif peer_result.reason == "airport_not_in_any_configured_set" %}
+      <p class="meta unavailable">Peer-group fallback not available — this airport isn't part of any configured airport set, so there's no roster to search for similar non-towered fields.</p>
+    {% elif peer_result.reason == "no_habitat_data_for_target" %}
+      <p class="meta unavailable">Peer-group fallback not available — no habitat data for this airport (see data/raw/habitat/README.md).</p>
+    {% elif peer_result.reason == "no_non_towered_candidates_with_habitat_data" %}
+      <p class="meta unavailable">Peer-group fallback not available — no other non-towered airport in this set has habitat data yet.</p>
+    {% endif %}
+  {% endif %}
+</div>
+
+{% if actions %}
+<div class="card">
+  <h2 style="margin-top:0;">What this suggests looking into</h2>
+  {% for action in actions %}
+    <div class="card action-card">
+      <div class="action-category">{{ action.category }}</div>
+      <p><strong>Finding:</strong> {{ action.finding }}</p>
+      <p>{{ action.recommendation }}</p>
+      {% if action.citations %}
+        <div class="action-citations">
+          {% for c in action.citations %}<a href="{{ c.url }}" target="_blank" rel="noopener">{{ c.label }}</a>{% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}
