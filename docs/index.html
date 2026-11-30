@@ -18,6 +18,15 @@
   .panel .muted { color: #777; font-size: 11px; }
   .legend span { display: inline-block; width: 12px; height: 3px; margin-right: 6px; vertical-align: middle; }
   .rwy-label { background: none; border: none; box-shadow: none; color: #fff; font-weight: 700; text-shadow: 0 0 3px #000; }
+  .season-panel {
+    position: absolute; bottom: 12px; left: 56px; z-index: 1000; max-width: 340px;
+    background: rgba(255,255,255,0.95); border-radius: 8px; padding: 10px 14px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.25); font-size: 12px; line-height: 1.4;
+  }
+  .season-panel select { font-size: 12px; margin-bottom: 4px; }
+  .season-panel .conf { font-weight: 600; }
+  .season-panel .conf.sourced { color: #2f9e44; }
+  .season-panel .conf.inference { color: #e8590c; }
 </style>
 </head>
 <body>
@@ -42,6 +51,14 @@
     distance. See <code>docs/MIGRATION_NOTES.md</code> and
     <code>docs/OVERNIGHT_REPORT.md</code> for sourcing.
   </p>
+</div>
+
+<div class="season-panel">
+  <select id="monthSelect"></select>
+  <div id="monthNote"></div>
+  <div class="muted">Synthesized from cited public sources - full citations and
+    confidence notes in <code>docs/MIGRATION_NOTES.md</code> &sect;7. Not a
+    validated risk model.</div>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -152,6 +169,44 @@
   ).addTo(map);
 
   L.control.scale({ imperial: true, metric: true }).addTo(map);
+
+  // Seasonal risk calendar - mirrors docs/MIGRATION_NOTES.md section 7
+  // exactly (synthesis of cited public sources, not a trained model
+  // output). Each entry's "confidence" reflects whether MIGRATION_NOTES
+  // marks that row as directly sourced or as inference/TODO - keep this
+  // in sync with that file if it changes.
+  const SEASONAL_CALENDAR = {
+    0: { note: 'Canada geese present (winter range). Maryland DNR midwinter waterfowl survey conducted this month.', confidence: 'sourced' },
+    1: { note: 'Canada geese begin departing toward ~March; spring migration onset not separately confirmed.', confidence: 'inference' },
+    2: { note: 'Canada geese largely departed by end of month. Spring migration onset timing not separately confirmed.', confidence: 'inference' },
+    3: { note: 'Spring landbird migration likely active regionally (Millington WMA has 175+ eBird species) - no month-specific count found.', confidence: 'inference' },
+    4: { note: 'Spring landbird migration likely active regionally - no month-specific count found.', confidence: 'inference' },
+    5: { note: 'Breeding season for resident/short-distance species; lowest expected migratory activity (general convention, not separately verified for MD1).', confidence: 'inference' },
+    6: { note: 'Breeding season for resident/short-distance species; lowest expected migratory activity (general convention, not separately verified for MD1).', confidence: 'inference' },
+    7: { note: 'Core BirdCast nocturnal fall migration season begins (Aug 1 per one cited year - verify current season dates at birdcast.info).', confidence: 'sourced' },
+    8: { note: 'Fall nocturnal migration active. Canada geese begin arriving on the Eastern Shore late this month.', confidence: 'sourced' },
+    9: { note: 'Fall nocturnal migration continues (BirdCast season through ~Nov 15 per one cited year).', confidence: 'sourced' },
+    10: { note: 'Canada goose numbers typically peak this month. Goose hunting season opens (exact dates vary by year).', confidence: 'sourced' },
+    11: { note: 'Canada geese remain at high numbers; goose hunting season continues into January.', confidence: 'sourced' },
+  };
+  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const monthSelect = document.getElementById('monthSelect');
+  monthNames.forEach((name, i) => {
+    const opt = document.createElement('option');
+    opt.value = i; opt.textContent = name;
+    monthSelect.appendChild(opt);
+  });
+  const today = new Date();
+  monthSelect.value = today.getMonth();
+  function renderMonth() {
+    const entry = SEASONAL_CALENDAR[Number(monthSelect.value)];
+    document.getElementById('monthNote').innerHTML =
+      entry.note + ' <span class="conf ' + entry.confidence + '">(' + entry.confidence + ')</span>';
+  }
+  monthSelect.addEventListener('change', renderMonth);
+  renderMonth();
+  // Nightly nocturnal-migration timing applies regardless of month
+  // (peak ~2-3h after local sunset) - see MIGRATION_NOTES.md section 2.
 </script>
 </body>
 </html>
