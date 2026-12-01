@@ -51,6 +51,69 @@ ecological picture instead of a guess:
 2026-11-30; if the link 404s, Pages can take a few minutes to build
 after being turned on).
 
+### Satellite habitat analysis
+
+**[Open the live habitat map](http://127.0.0.1:5001/habitat?airport=MD1)** (runs
+locally — `PYTHONPATH=src python app.py`, then open the link; this is a
+Flask route, not part of the static GitHub Pages map above).
+
+Two independent methods map bird-attracting habitat within 5 km of
+MD1's runway, compared directly:
+
+- **Method A (official):** Chesapeake Conservancy 1 m land-use
+  classification (2013-2014), enriched with USFWS National Wetlands
+  Inventory and MD iMAP water/protected-land polygons, harmonized into
+  one 8-class schema (`docs/HABITAT_SCHEMA.md`).
+- **Method B (model):** a Random Forest classifier (NAIP RGB+NIR bands
+  + NDVI/NDWI + local-texture features) trained to predict that same
+  schema from raw 2023 NAIP imagery.
+
+**Holdout design (the point of this exercise):** the model trained
+only on three 1.5 km&sup2; boxes 8 km from MD1 — it never saw the MD1
+AOI during training. All numbers below are its performance on that
+genuinely held-out area, not a training-set score.
+
+**Real metrics (from `models/habitat/comparison_metrics.json` and
+`models/habitat/train_metrics.json` — nothing here is estimated):**
+
+| Metric | Value |
+|---|---|
+| Validation accuracy on the 3 training boxes (NOT MD1) | 69.1% |
+| **Overall pixel accuracy on the MD1 AOI (the real test)** | **42.5%** |
+| Best-performing class (IoU) | Cropland, 0.48 |
+| Worst-performing class | `forest_edge` — model predicts this class **zero** times anywhere in the AOI (IoU 0.0) |
+
+The drop from 69% (training-area validation) to 42.5% (true held-out
+area) is the headline finding, not a flaw to hide: it's exactly what
+the holdout design was built to surface, and it's a more honest signal
+than either number alone. See `docs/OVERNIGHT_REPORT.md` Phase 4 for
+the full confusion matrix, per-class precision/recall, and five
+spot-checked disagreement cases.
+
+**Why this matters, and why it's imperfect on purpose:**
+- `forest_edge` is a thin, derived 30 m buffer class — a tiny minority
+  of training pixels, which is almost certainly why the model never
+  learned to predict it. A real limitation, named rather than hidden.
+- The official labels are from **2013-2014**; the NAIP imagery (both
+  methods' effective input) is from **2023** — a 9-10 year gap.
+  Cropland/pasture boundaries change year to year; some disagreement is
+  simply "which crop was planted when," not model error.
+- A Random Forest was used instead of the originally-planned U-Net —
+  a deliberate, disclosed tradeoff given everything else in scope for
+  this build (see `docs/OVERNIGHT_REPORT.md` Phase 3), not a discovered
+  failure.
+
+![MD1 habitat comparison: official vs. model classification, side by side](docs/img/md1_habitat_compare.png)
+*Method A (left) vs Method B (right) over the same imagery. Full
+confusion matrix: `docs/img/confusion_matrix.png`. Individual method
+views: `docs/img/md1_habitat_official.png`, `docs/img/md1_habitat_model.png`.*
+
+![MD1 NAIP true-color quicklook](docs/img/md1_naip.png)
+*Raw 2023-07-11 NAIP imagery (true color) over the 5 km AOI — the only
+imagery any model/analysis here uses; Esri World Imagery above is
+display-only. False-color NIR version (vegetation=red, water=dark):
+`docs/img/md1_naip_nir.png`.*
+
 ### Data sources (Massey pilot)
 
 | Source | What | How it's joined |
