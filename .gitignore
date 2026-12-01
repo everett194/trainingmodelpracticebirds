@@ -67,6 +67,8 @@ data/raster/md1/*.tif
 data/geo/md1/official_habitat.geojson
 data/geo/md1/model_habitat.geojson
 data/geo/md1/disagreement.geojson
+data/geo/md1/official_habitat_ranked.geojson
+data/geo/md1/model_habitat_ranked.geojson
 
 # Trained model weights (Phase 3) - reproducible via
 # python -m src.habitat.train_model
