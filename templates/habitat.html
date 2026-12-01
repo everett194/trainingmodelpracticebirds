@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BirdStrikeNet &middot; Satellite habitat analysis ({{ airport }})</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet-side-by-side@2.2.0/layout.css">
+<style>
+  :root {
+    --bg: #0E1419; --panel: #151D24; --border: #24303B; --text: #E6EDF3;
+    --muted: #8B9AA8; --accent: #F5A524; --info: #4DA3FF;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; }
+  #map { position: absolute; top: 0; bottom: 0; left: 0; right: 340px; }
+  #map.no-panel { right: 0; }
+  a { color: var(--info); }
+
+  .topbar {
+    position: absolute; top: 0; left: 0; right: 340px; z-index: 1000;
+    display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 1rem;
+    background: rgba(21,29,36,0.92); border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(4px); flex-wrap: wrap;
+  }
+  .topbar h1 { font-size: 0.95rem; margin: 0; font-weight: 700; white-space: nowrap; }
+  .topbar .disclaimer { font-size: 0.72rem; color: var(--muted); flex: 1; min-width: 200px; }
+  .topbar a.back { font-size: 0.78rem; border: 1px solid var(--border); border-radius: 999px;
+    padding: 0.25rem 0.65rem; text-decoration: none; color: var(--text); white-space: nowrap; }
+  .topbar a.back:hover { border-color: var(--info); }
+
+  .panel {
+    position: absolute; top: 0; right: 0; bottom: 0; width: 340px; z-index: 1000;
+    background: var(--panel); border-left: 1px solid var(--border);
+    overflow-y: auto; padding: 0.9rem; font-size: 0.82rem; line-height: 1.45;
+  }
+  .panel h2 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--muted); margin: 1.1rem 0 0.5rem; }
+  .panel h2:first-child { margin-top: 0; }
+  .panel .card { background: #10161C; border: 1px solid var(--border); border-radius: 8px;
+    padding: 0.6rem 0.7rem; margin-bottom: 0.5rem; }
+  .panel table { width: 100%; border-collapse: collapse; font-size: 0.74rem; }
+  .panel td, .panel th { padding: 0.2rem 0.3rem; border-bottom: 1px solid var(--border); text-align: left; }
+  .panel .stat { font-size: 1.4rem; font-weight: 700; }
+  .panel .muted { color: var(--muted); font-size: 0.74rem; }
+  .panel .note { font-size: 0.72rem; color: var(--muted); border-left: 2px solid var(--accent);
+    padding-left: 0.5rem; margin: 0.4rem 0; }
+  .zone-item { cursor: pointer; }
+  .zone-item:hover { border-color: var(--info); }
+  .legend-row { display: flex; align-items: center; gap: 0.4rem; margin: 0.2rem 0; font-size: 0.74rem; }
+  .legend-swatch { width: 12px; height: 12px; border-radius: 2px; flex-shrink: 0; }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; margin: 0.25rem 0; }
+  .toggle-row label { font-size: 0.78rem; }
+  .pill { display: inline-block; font-size: 0.68rem; padding: 0.1rem 0.45rem; border-radius: 999px;
+    border: 1px solid var(--border); color: var(--muted); }
+
+  .controls {
+    position: absolute; top: 56px; left: 12px; z-index: 999; display: flex; flex-direction: column; gap: 0.4rem;
+  }
+  .controls .group { background: rgba(21,29,36,0.92); border: 1px solid var(--border); border-radius: 8px;
+    padding: 0.5rem 0.6rem; font-size: 0.75rem; }
+  .controls .group h3 { margin: 0 0 0.3rem; font-size: 0.68rem; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--muted); }
+  .controls label { display: flex; align-items: center; gap: 0.4rem; margin: 0.15rem 0; cursor: pointer; }
+
+  .unavailable-screen { display: flex; align-items: center; justify-content: center; height: 100%; }
+  .unavailable-screen .box { max-width: 480px; text-align: center; padding: 2rem; }
+
+  #scan-overlay {
+    position: absolute; inset: 0; z-index: 900; pointer-events: none;
+    display: flex; align-items: flex-end; justify-content: center; padding-bottom: 2rem;
+  }
+  #scan-overlay .caption { background: rgba(21,29,36,0.9); border: 1px solid var(--border);
+    border-radius: 8px; padding: 0.5rem 1rem; font-size: 0.8rem; pointer-events: auto; }
+  #scan-overlay button { background: none; border: 1px solid var(--border); color: var(--text);
+    border-radius: 6px; padding: 0.2rem 0.6rem; margin-left: 0.6rem; cursor: pointer; font-size: 0.75rem; }
+  .scan-sweep { position: absolute; top: 0; bottom: 0; width: 40px;
+    background: linear-gradient(90deg, rgba(245,165,36,0) 0%, rgba(245,165,36,0.35) 50%, rgba(245,165,36,0) 100%);
+    z-index: 901; pointer-events: none; }
+
+  @media (max-width: 1024px) {
+    .panel { width: 300px; }
+    #map { right: 300px; }
+    .topbar { right: 300px; }
+  }
+</style>
+</head>
+<body>
+
+{% if not available %}
+<div class="unavailable-screen">
+  <div class="box">
+    <h1>Satellite habitat analysis</h1>
+    <p class="muted">No habitat data is available for <strong>{{ airport }}</strong> in this session.
+    Only MD1 (Massey Aerodrome) has fetched imagery, labels, and a trained model so far
+    &mdash; see <code>docs/OVERNIGHT_REPORT.md</code> for how to extend this to another airport.</p>
+    <p><a class="back" href="/habitat?airport=MD1">&larr; View the MD1 analysis</a></p>
+  </div>
+</div>
+{% else %}
+
+<div class="topbar">
+  <h1>BirdStrikeNet &middot; Satellite habitat &middot; {{ airport }}</h1>
+  <span class="disclaimer">Historical analysis and airport planning only &mdash; not a real-time or operational safety tool.</span>
+  <a class="back" href="/">&larr; Dashboard</a>
+</div>
+
+<div id="map"></div>
+
+<div class="controls">
+  <div class="group">
+    <h3>Basemap</h3>
+    <label><input type="radio" name="basemap" value="imagery" checked> Esri World Imagery</label>
+    <label><input type="radio" name="basemap" value="topo"> Esri Topographic</label>
+    <label><input type="radio" name="basemap" value="naip"> NAIP false-color (NIR)</label>
+  </div>
+  <div class="group">
+    <h3>Reference</h3>
+    <label><input type="checkbox" id="chk-runway" checked> Runway 02/20</label>
+    <label><input type="checkbox" id="chk-corridors" checked> Approach/departure corridors (illustrative)</label>
+    <label><input type="checkbox" id="chk-rings" checked> 1 / 3 / 5 km rings</label>
+    <label><input type="checkbox" id="chk-wma" checked> Millington WMA (real boundary)</label>
+  </div>
+  <div class="group">
+    <h3>Habitat layers</h3>
+    <label><input type="checkbox" id="chk-official" checked> Method A &mdash; official (dissolved)</label>
+    <label><input type="checkbox" id="chk-model" checked> Method B &mdash; model (dissolved)</label>
+    <label><input type="checkbox" id="chk-disagreement"> Disagreement polygons</label>
+    <label><input type="checkbox" id="chk-topzones" checked> Top-10 ranked zones (clickable)</label>
+  </div>
+  <div class="group">
+    <h3>Compare</h3>
+    <label><input type="checkbox" id="chk-swipe"> Swipe: A (left) vs B (right)</label>
+  </div>
+</div>
+
+<div id="scan-overlay">
+  <div class="caption">
+    Scanning Method B's classification across the AOI&hellip;
+    <button id="scan-skip">Skip</button>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Legend</h2>
+  <div id="legend"></div>
+
+  <h2>Habitat area by distance band (ha)</h2>
+  <div id="area-table" class="card"><span class="muted">Loading&hellip;</span></div>
+
+  <h2>Model accuracy vs official</h2>
+  <div id="accuracy-box" class="card"><span class="muted">Loading&hellip;</span></div>
+
+  <h2>Top 10 ranked zones</h2>
+  <div id="top-zones-list"></div>
+
+  <h2>Data sources</h2>
+  <div id="sources-list" class="card"><span class="muted">Loading&hellip;</span></div>
+
+  <h2>Selected zone</h2>
+  <div id="selected-zone" class="card"><span class="muted">Click a top-10 zone on the map, or in the list above.</span></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/digidem/leaflet-side-by-side@master/leaflet-side-by-side.js"></script>
+<script>
+const AIRPORT = {{ airport|tojson }};
+const SUMMARY = {{ summary|tojson }};
+
+const CLASS_COLORS = {
+  open_water: "#1B5E8A", wetland: "#5BB8D4", forest: "#1E5631", forest_edge: "#8FBC5A",
+  cropland: "#D9A441", grass_turf: "#E8D27A", developed: "#8B8B93", other: "#C9C2B6",
+};
+const CLASS_LABELS = {
+  open_water: "Open water", wetland: "Wetland", forest: "Forest", forest_edge: "Forest edge",
+  cropland: "Cropland", grass_turf: "Grass / turf", developed: "Developed", other: "Other",
+};
+
+const ARP = [39.299361, -75.799389];
+const map = L.map('map', { zoomControl: true }).setView(ARP, 14);
+
+const imagery = L.tileLayer(
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+  { maxZoom: 19, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics' }
+).addTo(map);
+const topo = L.tileLayer(
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+  { maxZoom: 19, attribution: 'Tiles &copy; Esri' }
+);
+// NAIP false-color: a static georeferenced PNG overlay (not downloaded basemap
+// tiles reused for analysis - this is this project's OWN derived quicklook,
+// see src/habitat/fetch_naip.py). Esri imagery above is never used for
+// anything but display, per this project's own ground rules.
+let naipOverlay = null;
+const NAIP_BOUNDS_PROMISE = fetch('{{ url_for("static", filename="habitat_naip_bounds.json") }}')
+  .then(r => r.ok ? r.json() : null).catch(() => null);
+
+function setBasemap(which) {
+  [imagery, topo].forEach(l => map.removeLayer(l));
+  if (naipOverlay) { map.removeLayer(naipOverlay); naipOverlay = null; }
+  if (which === 'imagery') imagery.addTo(map);
+  else if (which === 'topo') topo.addTo(map);
+  else if (which === 'naip') {
+    imagery.addTo(map); // keep imagery under a semi-transparent NAIP overlay for context
+    NAIP_BOUNDS_PROMISE.then(b => {
+      if (!b) return;
+      naipOverlay = L.imageOverlay('/habitat-img/md1_naip_nir.png', [[b.south, b.west],[b.north, b.east]], {opacity: 0.85}).addTo(map);
+    });
+  }
+}
+document.querySelectorAll('input[name=basemap]').forEach(r => r.addEventListener('change', e => setBasemap(e.target.value)));
+
+// --- Reference geometry (runway, corridors, rings, WMA) ---
+const runwayLayer = L.layerGroup();
+const corridorsLayer = L.layerGroup();
+const ringsLayer = L.layerGroup();
+const wmaLayer = L.layerGroup();
+
+function addRings() {
+  [1000, 3000, 5000].forEach(r => {
+    L.circle(ARP, { radius: r, color: '#8B9AA8', weight: 1, fill: false, dashArray: '4 6' }).addTo(ringsLayer);
+  });
+}
+addRings();
+runwayLayer.addTo(map); corridorsLayer.addTo(map); ringsLayer.addTo(map); wmaLayer.addTo(map);
+
+fetch('{{ url_for("static", filename="habitat_runway.geojson") }}').then(r => r.ok ? r.json() : null).then(gj => {
+  if (!gj) return;
+  L.geoJSON(gj, { style: { color: '#F5A524', weight: 6 } }).addTo(runwayLayer);
+}).catch(() => {});
+fetch('{{ url_for("static", filename="habitat_corridors.geojson") }}').then(r => r.ok ? r.json() : null).then(gj => {
+  if (!gj) return;
+  L.geoJSON(gj, { style: { color: '#4DA3FF', weight: 1, dashArray: '6 6', fillOpacity: 0.05 } }).addTo(corridorsLayer);
+}).catch(() => {});
+fetch('{{ url_for("static", filename="habitat_wma.geojson") }}').then(r => r.ok ? r.json() : null).then(gj => {
+  if (!gj) return;
+  L.geoJSON(gj, { style: { color: '#2f9e44', weight: 2, fillOpacity: 0.1 } })
+    .bindPopup('Millington Wildlife Management Area (real boundary, MD iMAP)').addTo(wmaLayer);
+}).catch(() => {});
+
+document.getElementById('chk-runway').addEventListener('change', e => e.target.checked ? runwayLayer.addTo(map) : map.removeLayer(runwayLayer));
+document.getElementById('chk-corridors').addEventListener('change', e => e.target.checked ? corridorsLayer.addTo(map) : map.removeLayer(corridorsLayer));
+document.getElementById('chk-rings').addEventListener('change', e => e.target.checked ? ringsLayer.addTo(map) : map.removeLayer(ringsLayer));
+document.getElementById('chk-wma').addEventListener('change', e => e.target.checked ? wmaLayer.addTo(map) : map.removeLayer(wmaLayer));
+
+// --- Habitat layers (official / model / disagreement) ---
+function styleByClass(feature) {
+  const cls = feature.properties.habitat_class;
+  return { color: CLASS_COLORS[cls] || '#C9C2B6', weight: 0.5, fillColor: CLASS_COLORS[cls] || '#C9C2B6', fillOpacity: 0.55 };
+}
+function styleDisagreement() {
+  return { color: '#F5A524', weight: 1, fillColor: '#F5A524', fillOpacity: 0.5, dashArray: '2 3' };
+}
+
+let officialLayer = L.layerGroup(), modelLayer = L.layerGroup(), disagreementLayer = L.layerGroup(), topZonesLayer = L.layerGroup();
+let officialGeoJsonLayer = null, modelGeoJsonLayer = null;
+
+function loadLayer(source, styleFn, group, bindPopupFn) {
+  return fetch('/api/v1/airports/' + AIRPORT + '/habitat?source=' + source)
+    .then(r => r.ok ? r.json() : null)
+    .then(gj => {
+      if (!gj) return null;
+      const layer = L.geoJSON(gj, { style: styleFn, onEachFeature: bindPopupFn });
+      layer.addTo(group);
+      return layer;
+    }).catch(() => null);
+}
+
+loadLayer('official', styleByClass, officialLayer, (f, l) => {
+  l.bindPopup('Method A (official) &mdash; ' + (CLASS_LABELS[f.properties.habitat_class] || f.properties.habitat_class));
+}).then(l => officialGeoJsonLayer = l);
+
+loadLayer('model', styleByClass, modelLayer, (f, l) => {
+  l.bindPopup('Method B (model) &mdash; ' + (CLASS_LABELS[f.properties.habitat_class] || f.properties.habitat_class));
+}).then(l => modelGeoJsonLayer = l);
+
+loadLayer('disagreement', styleDisagreement, disagreementLayer, (f, l) => {
+  l.bindPopup('<b>Disagreement</b><br>Official: ' + (CLASS_LABELS[f.properties.official_class] || f.properties.official_class) +
+    '<br>Model: ' + (CLASS_LABELS[f.properties.model_class] || f.properties.model_class));
+});
+
+const topZoneLayersByRank = {};
+fetch('/api/v1/airports/' + AIRPORT + '/habitat/top-zones?method=official').then(r => r.ok ? r.json() : null).then(gj => {
+  if (!gj) return;
+  L.geoJSON(gj, {
+    style: { color: '#F5A524', weight: 2, fillColor: '#F5A524', fillOpacity: 0.25 },
+    onEachFeature: (f, l) => {
+      l.on('click', () => { showZoneDetail(f.properties); map.flyToBounds(l.getBounds(), { maxZoom: 17 }); });
+      topZoneLayersByRank[f.properties.rank] = l;
+    }
+  }).addTo(topZonesLayer);
+}).catch(() => {});
+
+function flyToZone(rank) {
+  const l = topZoneLayersByRank[rank];
+  if (l) map.flyToBounds(l.getBounds(), { maxZoom: 17 });
+}
+
+officialLayer.addTo(map); modelLayer.addTo(map); topZonesLayer.addTo(map);
+
+document.getElementById('chk-official').addEventListener('change', e => e.target.checked ? officialLayer.addTo(map) : map.removeLayer(officialLayer));
+document.getElementById('chk-model').addEventListener('change', e => e.target.checked ? modelLayer.addTo(map) : map.removeLayer(modelLayer));
+document.getElementById('chk-disagreement').addEventListener('change', e => e.target.checked ? disagreementLayer.addTo(map) : map.removeLayer(disagreementLayer));
+document.getElementById('chk-topzones').addEventListener('change', e => e.target.checked ? topZonesLayer.addTo(map) : map.removeLayer(topZonesLayer));
+
+// --- Swipe compare (leaflet-side-by-side) ---
+let sideBySideControl = null;
+document.getElementById('chk-swipe').addEventListener('change', e => {
+  if (e.target.checked) {
+    [officialLayer, modelLayer, topZonesLayer].forEach(l => map.removeLayer(l));
+    sideBySideControl = L.control.sideBySide(officialGeoJsonLayer || L.layerGroup(), modelGeoJsonLayer || L.layerGroup()).addTo(map);
+  } else {
+    if (sideBySideControl) { sideBySideControl.remove(); sideBySideControl = null; }
+    officialLayer.addTo(map); modelLayer.addTo(map); topZonesLayer.addTo(map);
+  }
+});
+
+// --- Legend ---
+const legendDiv = document.getElementById('legend');
+Object.keys(CLASS_LABELS).forEach(cls => {
+  const row = document.createElement('div');
+  row.className = 'legend-row';
+  row.innerHTML = '<span class="legend-swatch" style="background:' + CLASS_COLORS[cls] + '"></span>' + CLASS_LABELS[cls];
+  legendDiv.appendChild(row);
+});
+const disRow = document.createElement('div');
+disRow.className = 'legend-row';
+disRow.innerHTML = '<span class="legend-swatch" style="background:#F5A524;border:1px dashed #fff"></span>Disagreement (A vs B)';
+legendDiv.appendChild(disRow);
+
+// --- Side panel: area table, accuracy, top zones, sources ---
+function fmtNum(n) { return (n === null || n === undefined) ? '&mdash;' : Number(n).toLocaleString(undefined, {maximumFractionDigits: 1}); }
+
+if (SUMMARY && SUMMARY.comparison && SUMMARY.comparison.area_hectares_by_distance_band) {
+  const bands = SUMMARY.comparison.area_hectares_by_distance_band;
+  let html = '<table><tr><th>Class</th><th>A @1km</th><th>B @1km</th><th>A @5km</th><th>B @5km</th></tr>';
+  const classes = Object.keys(CLASS_LABELS);
+  classes.forEach(cls => {
+    const a1 = bands.method_a_official['1km'] ? bands.method_a_official['1km'][cls] : null;
+    const b1 = bands.method_b_model['1km'] ? bands.method_b_model['1km'][cls] : null;
+    const a5 = bands.method_a_official['5km'] ? bands.method_a_official['5km'][cls] : null;
+    const b5 = bands.method_b_model['5km'] ? bands.method_b_model['5km'][cls] : null;
+    html += '<tr><td>' + CLASS_LABELS[cls] + '</td><td>' + fmtNum(a1) + '</td><td>' + fmtNum(b1) + '</td><td>' + fmtNum(a5) + '</td><td>' + fmtNum(b5) + '</td></tr>';
+  });
+  html += '</table>';
+  document.getElementById('area-table').innerHTML = html;
+} else {
+  document.getElementById('area-table').innerHTML = '<span class="muted">Not available &mdash; run src/habitat/compare.py.</span>';
+}
+
+if (SUMMARY && SUMMARY.comparison && SUMMARY.comparison.overall_accuracy !== null && SUMMARY.comparison.overall_accuracy !== undefined) {
+  const acc = SUMMARY.comparison.overall_accuracy;
+  const verdict = acc >= 0.6
+    ? "Method B broadly agrees with Method A's 2013-2014 classification on 2023 imagery it never trained on."
+    : "Method B diverges substantially from Method A on this held-out area &mdash; treat Method B as exploratory, not authoritative.";
+  document.getElementById('accuracy-box').innerHTML =
+    '<div class="stat">' + (acc * 100).toFixed(1) + '%</div>' +
+    '<div class="muted">overall pixel agreement, Method A vs Method B, over the MD1 AOI (held-out test area)</div>' +
+    '<p class="note">' + verdict + '</p>' +
+    '<p class="note">' + (SUMMARY.comparison.date_mismatch_note || '') + '</p>' +
+    (SUMMARY.model && SUMMARY.model.fallback_reason ? '<p class="note"><b>Method B model:</b> ' + SUMMARY.model.method + '. ' + SUMMARY.model.fallback_reason + '</p>' : '');
+} else {
+  document.getElementById('accuracy-box').innerHTML = '<span class="muted">Not available &mdash; run src/habitat/compare.py.</span>';
+}
+
+if (SUMMARY && SUMMARY.top_zones && SUMMARY.top_zones.official) {
+  const list = document.getElementById('top-zones-list');
+  SUMMARY.top_zones.official.top_10_zones.forEach(z => {
+    const div = document.createElement('div');
+    div.className = 'card zone-item';
+    div.innerHTML = '<b>#' + z.rank + '</b> ' + (CLASS_LABELS[z.habitat_class] || z.habitat_class) +
+      ' <span class="pill">' + (z.in_corridor ? 'in corridor' : z.distance_band_km + ' km band') + '</span>' +
+      '<br><span class="muted">' + fmtNum(z.area_m2) + ' m&sup2; &middot; ' + fmtNum(z.dist_to_centerline_m) + ' m from centerline</span>';
+    div.addEventListener('click', () => { showZoneDetail(z); flyToZone(z.rank); });
+    list.appendChild(div);
+  });
+  document.getElementById('top-zones-list').insertAdjacentHTML('beforebegin', '<p class="note">' + SUMMARY.top_zones.official.ranking_rule + '</p>');
+} else {
+  document.getElementById('top-zones-list').innerHTML = '<span class="muted">Not available &mdash; run src/habitat/zones.py.</span>';
+}
+
+if (SUMMARY && SUMMARY.sources) {
+  document.getElementById('sources-list').innerHTML = SUMMARY.sources.map(s =>
+    '<div><b>' + s.name + '</b><br><span class="muted">' + s.date + ' &middot; ' + s.via + '</span></div>'
+  ).join('<hr style="border-color:var(--border);opacity:0.4">');
+}
+
+function showZoneDetail(props) {
+  const el = document.getElementById('selected-zone');
+  el.innerHTML =
+    '<b>' + (CLASS_LABELS[props.habitat_class] || props.habitat_class) + '</b> (rank #' + props.rank + ')<br>' +
+    '<span class="muted">Area: ' + fmtNum(props.area_m2) + ' m&sup2;</span><br>' +
+    '<span class="muted">Dist. to centerline: ' + fmtNum(props.dist_to_centerline_m) + ' m</span><br>' +
+    '<span class="muted">Dist. to nearest runway end: ' + fmtNum(props.dist_to_nearest_rwy_end_m) + ' m</span><br>' +
+    '<span class="muted">In approach/departure corridor: ' + (props.in_corridor ? 'Yes' : 'No') + '</span>' +
+    '<div class="note">Bird groups: ' + (props.bird_groups || 'n/a') + '</div>' +
+    '<div class="note">' + (props.citation || '') + '</div>' +
+    (props.matching_regional_strike_species ? '<div class="note">Matching regional strike species: ' + props.matching_regional_strike_species + '</div>' : '');
+}
+
+// --- Scan-reveal intro (skippable, respects prefers-reduced-motion) ---
+(function scanIntro() {
+  const overlay = document.getElementById('scan-overlay');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function finish() { overlay.style.display = 'none'; }
+  document.getElementById('scan-skip').addEventListener('click', finish);
+  if (reduced) { finish(); return; }
+
+  const sweep = document.createElement('div');
+  sweep.className = 'scan-sweep';
+  document.body.appendChild(sweep);
+  const mapEl = document.getElementById('map');
+  const width = mapEl.getBoundingClientRect().width;
+  const duration = 5000; // 5s, within the 4-6s spec
+  let start = null;
+  function step(ts) {
+    if (!start) start = ts;
+    const t = Math.min((ts - start) / duration, 1);
+    sweep.style.left = (t * width) + 'px';
+    // Reveal Method B progressively left-to-right by toggling opacity on
+    // features whose bounds have been "passed" by the sweep - a real
+    // reveal of the actual model layer, not a decorative animation.
+    if (modelGeoJsonLayer) {
+      modelGeoJsonLayer.eachLayer(l => {
+        try {
+          const b = l.getBounds ? l.getBounds() : null;
+          const px = b ? map.latLngToContainerPoint(b.getCenter()).x : 0;
+          l.setStyle({ fillOpacity: px <= t * width ? 0.55 : 0.03, opacity: px <= t * width ? 1 : 0.1 });
+        } catch (e) {}
+      });
+    }
+    if (t < 1) requestAnimationFrame(step);
+    else { sweep.remove(); finish(); }
+  }
+  requestAnimationFrame(step);
+})();
+</script>
+{% endif %}
+</body>
+</html>

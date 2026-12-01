@@ -1,0 +1,9 @@
+{
+"type": "FeatureCollection",
+"name": "habitat_corridors",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "name": "rwy02_approach_departure", "illustrative": true, "label": "Illustrative corridor (not a sourced RPZ/approach-surface boundary)" }, "geometry": { "type": "Polygon", "coordinates": [ [ [ -75.803513088582818, 39.295926843081872 ], [ -75.812201863392929, 39.269752697451565 ], [ -75.806589694680383, 39.268627336775779 ], [ -75.797898955297597, 39.294801088716667 ], [ -75.803513088582818, 39.295926843081872 ] ] ] } },
+{ "type": "Feature", "properties": { "name": "rwy20_approach_departure", "illustrative": true, "label": "Illustrative corridor (not a sourced RPZ/approach-surface boundary)" }, "geometry": { "type": "Polygon", "coordinates": [ [ [ -75.80086338822683, 39.303904903148876 ], [ -75.792166367587825, 39.330078136565724 ], [ -75.786549667603509, 39.328951867380624 ], [ -75.795248655679544, 39.30277902863304 ], [ -75.80086338822683, 39.303904903148876 ] ] ] } }
+]
+}

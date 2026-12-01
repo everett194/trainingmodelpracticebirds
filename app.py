@@ -86,6 +86,7 @@ from birdstrikegeo.ga.inference import load_bundle, predict_scenario  # noqa: E4
 from birdstrikegeo.ga.presets import ScenarioValidationError, get_preset, list_presets, validate_scenario  # noqa: E402
 from birdstrikegeo.inference.calculate_activity import calculate_activity_for_airport  # noqa: E402
 from birdstrikegeo.inference.predict_damage import predict_damage  # noqa: E402
+from habitat import web_data as habitat_web_data  # noqa: E402
 
 app = Flask(__name__)
 
@@ -874,6 +875,68 @@ def gac_index():
         evidence=evidence, local_n=local_n, peer_result=peer_result, peer_evidence=peer_evidence,
         actions=actions, regional_vs_national=regional_vs_national,
     )
+
+
+# --- Satellite habitat analysis (src/habitat/) ---
+from flask import jsonify, abort  # noqa: E402
+
+
+@app.route("/habitat", methods=["GET"])
+def habitat_index():
+    """
+    Phase 6: the satellite habitat analysis map for one airport.
+    Historical analysis / planning tool only - not a real-time or
+    operational safety system, same disclaimer as the rest of this
+    dashboard. Only MD1 has fetched imagery/labels in this session;
+    other airports render a clear "not available" state rather than an
+    empty or broken map.
+    """
+    airport = (request.args.get("airport") or "MD1").strip().upper()
+    available = habitat_web_data.airport_supported(airport)
+    summary = habitat_web_data.summary_payload(airport) if available else None
+    return render_template(
+        "habitat.html", active_mode="habitat", airport=airport,
+        available=available, summary=summary,
+    )
+
+
+@app.route("/api/v1/airports/<airport_id>/habitat", methods=["GET"])
+def api_habitat_geojson(airport_id: str):
+    source = (request.args.get("source") or "official").strip().lower()
+    if source not in ("official", "model", "disagreement"):
+        abort(400, "source must be one of: official, model, disagreement")
+    if not habitat_web_data.airport_supported(airport_id):
+        abort(404, f"No habitat data available for airport {airport_id}")
+    geojson = habitat_web_data.load_geojson(source)
+    if geojson is None:
+        abort(404, f"{source} habitat layer not found - run src/habitat pipeline first")
+    return jsonify(geojson)
+
+
+@app.route("/api/v1/airports/<airport_id>/habitat/top-zones", methods=["GET"])
+def api_habitat_top_zones(airport_id: str):
+    method = (request.args.get("method") or "official").strip().lower()
+    if method not in ("official", "model"):
+        abort(400, "method must be one of: official, model")
+    if not habitat_web_data.airport_supported(airport_id):
+        abort(404, f"No habitat data available for airport {airport_id}")
+    geojson = habitat_web_data.load_top10_geojson(method)
+    if geojson is None:
+        abort(404, f"top-zones for {method} not found - run src/habitat/zones.py first")
+    return jsonify(geojson)
+
+
+@app.route("/api/v1/airports/<airport_id>/habitat/summary", methods=["GET"])
+def api_habitat_summary(airport_id: str):
+    summary = habitat_web_data.summary_payload(airport_id)
+    if summary is None:
+        abort(404, f"No habitat data available for airport {airport_id}")
+    return jsonify(summary)
+
+
+@app.route("/habitat-img/<path:filename>")
+def habitat_img(filename: str):
+    return send_from_directory(habitat_web_data.IMG_DIR, filename)
 
 
 if __name__ == "__main__":
