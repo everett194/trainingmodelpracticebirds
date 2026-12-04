@@ -27,6 +27,7 @@ domain (USDA FSA) and is the only imagery used for any ML/analysis.
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -79,8 +80,27 @@ def _aoi_geom_utm():
     return Point(x, y).buffer(AOI_RADIUS_M)
 
 
+def _check_disk_space(path: Path, required_bytes: int) -> None:
+    """Abort with a clear message rather than running the volume to zero.
+
+    Added after an earlier run filled the disk mosaicking all 6 NAIP
+    tiles at full tile extent (~14km x 16km) before ever clipping to
+    the 5km AOI - see the bounds= fix in fetch_and_mosaic below, which
+    is the actual fix; this is a backstop for any other oversized step.
+    """
+    path.mkdir(parents=True, exist_ok=True)
+    free = shutil.disk_usage(path).free
+    if free < required_bytes:
+        raise RuntimeError(
+            f"Aborting before write: only {free / 1e9:.2f} GB free at {path}, "
+            f"need >= {required_bytes / 1e9:.2f} GB headroom. "
+            "Free disk space and re-run src/habitat/fetch_naip.py."
+        )
+
+
 def fetch_and_mosaic() -> Path:
     RASTER_DIR.mkdir(parents=True, exist_ok=True)
+    _check_disk_space(RASTER_DIR, required_bytes=2 * 1024**3)
     catalog = pystac_client.Client.open(STAC_URL, modifier=planetary_computer.sign_inplace)
 
     hrefs = []
@@ -95,50 +115,47 @@ def fetch_and_mosaic() -> Path:
     aoi_utm = _aoi_geom_utm()
     minx, miny, maxx, maxy = aoi_utm.bounds
 
+    # Mosaic restricted to the AOI bounding box via merge(bounds=...) -
+    # the earlier version merged all 6 tiles at their FULL extent
+    # (~14km x 16km, covering area far beyond the 5km AOI) before any
+    # clipping happened, which is what filled the disk. Passing bounds
+    # here means rasterio never materializes more than the AOI needs.
     srcs = [rasterio.open(h) for h in hrefs]
-    mosaic, mosaic_transform = merge(srcs, res=(NAIP_WORKING_RES_M, NAIP_WORKING_RES_M))
+    mosaic, mosaic_transform = merge(
+        srcs, res=(NAIP_WORKING_RES_M, NAIP_WORKING_RES_M),
+        bounds=(minx, miny, maxx, maxy),
+    )
     mosaic_crs = srcs[0].crs
     for s in srcs:
         s.close()
-    print("raw mosaic shape:", mosaic.shape, "crs:", mosaic_crs)
+    print("AOI-bounded mosaic shape:", mosaic.shape, "crs:", mosaic_crs)
 
-    # Reproject mosaic to UTM18N at the working resolution if the source
-    # CRS differs (NAIP COGs are typically already UTM for their zone,
-    # but the DE/MD tiles share zone 18N here so this is mostly a no-op
-    # safety net).
-    with rasterio.io.MemoryFile() as memfile:
-        profile = {
-            "driver": "GTiff",
-            "height": mosaic.shape[1],
-            "width": mosaic.shape[2],
-            "count": mosaic.shape[0],
-            "dtype": mosaic.dtype,
-            "crs": mosaic_crs,
-            "transform": mosaic_transform,
-        }
-        with memfile.open(**profile) as tmp:
-            tmp.write(mosaic)
+    # Reproject to UTM18N at the working resolution if the source CRS
+    # differs (NAIP COGs here are already UTM zone 18N, so this branch
+    # is a no-op safety net in practice - confirmed by the crs print
+    # above matching EPSG:32618).
+    if mosaic_crs.to_epsg() != 32618:
+        dst_transform, width, height = calculate_default_transform(
+            mosaic_crs, UTM18N, mosaic.shape[2], mosaic.shape[1],
+            *rasterio.transform.array_bounds(mosaic.shape[1], mosaic.shape[2], mosaic_transform),
+            resolution=(NAIP_WORKING_RES_M, NAIP_WORKING_RES_M),
+        )
+        dst_arr = np.zeros((mosaic.shape[0], height, width), dtype=mosaic.dtype)
+        for b in range(mosaic.shape[0]):
+            reproject(
+                source=mosaic[b], destination=dst_arr[b],
+                src_transform=mosaic_transform, src_crs=mosaic_crs,
+                dst_transform=dst_transform, dst_crs=UTM18N,
+                resampling=Resampling.bilinear,
+            )
+        full_arr, full_transform = dst_arr, dst_transform
+        del mosaic
+    else:
+        full_arr, full_transform = mosaic, mosaic_transform
 
-        with memfile.open() as src:
-            if src.crs.to_epsg() != 32618:
-                dst_transform, width, height = calculate_default_transform(
-                    src.crs, UTM18N, src.width, src.height, *src.bounds,
-                    resolution=(NAIP_WORKING_RES_M, NAIP_WORKING_RES_M),
-                )
-                dst_arr = np.zeros((src.count, height, width), dtype=src.dtypes[0])
-                for b in range(1, src.count + 1):
-                    reproject(
-                        source=rasterio.band(src, b),
-                        destination=dst_arr[b - 1],
-                        src_transform=src.transform, src_crs=src.crs,
-                        dst_transform=dst_transform, dst_crs=UTM18N,
-                        resampling=Resampling.bilinear,
-                    )
-                full_arr, full_transform = dst_arr, dst_transform
-            else:
-                full_arr, full_transform = src.read(), src.transform
-
-    # Clip to the circular AOI
+    # Clip to the circular AOI (now operating on an array that was
+    # already bounded to the AOI bbox, so this just applies the exact
+    # circular mask rather than the rectangular bbox approximation).
     with rasterio.io.MemoryFile() as memfile2:
         profile2 = {
             "driver": "GTiff", "height": full_arr.shape[1], "width": full_arr.shape[2],
@@ -149,12 +166,14 @@ def fetch_and_mosaic() -> Path:
             tmp2.write(full_arr)
         with memfile2.open() as src2:
             clipped, clipped_transform = mask(src2, [mapping(aoi_utm)], crop=True, nodata=0)
+    del full_arr
 
     out_path = RASTER_DIR / "naip.tif"
     out_profile = {
         "driver": "GTiff", "height": clipped.shape[1], "width": clipped.shape[2],
         "count": clipped.shape[0], "dtype": clipped.dtype, "crs": UTM18N,
-        "transform": clipped_transform, "nodata": 0, "compress": "lzw",
+        "transform": clipped_transform, "nodata": 0,
+        "compress": "lzw", "predictor": 2, "tiled": True,
     }
     with rasterio.open(out_path, "w", **out_profile) as dst:
         dst.write(clipped)
@@ -164,7 +183,7 @@ def fetch_and_mosaic() -> Path:
             resolution_m=str(NAIP_WORKING_RES_M),
             note="Resampled from native 0.3m NAIP to 1m working resolution for this AOI mosaic.",
         )
-    print("wrote", out_path, clipped.shape)
+    print("wrote", out_path, clipped.shape, "compressed LZW/predictor=2")
     return out_path
 
 

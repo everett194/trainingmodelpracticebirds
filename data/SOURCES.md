@@ -85,3 +85,13 @@ Fetched by `src/fetch_esri_layers.py` unless noted otherwise.
 
 - **Attempted:** Microsoft Planetary Computer has no `nlcd` collection (confirmed by listing all collections — only a Canada land-cover collection matched). The one public ArcGIS ImageServer mirror of NLCD found (Texas DIR's `MRLC/National_Land_Cover_Database_2019`) requires an authentication token (`"Token Required"`, HTTP 499) and is not usable anonymously.
 - **Status:** Not fetched. No NLCD cross-check layer exists in this analysis. Logged as a TODO, not fabricated or silently substituted.
+
+## NAIP imagery (4-band RGB+NIR) — Massey Aerodrome (MD1) 5 km AOI
+
+- **Source:** Microsoft Planetary Computer STAC API, collection `naip`, items: md_m_3907542_sw_18_030_20230711_20231018, md_m_3907542_se_18_030_20230711_20231018, md_m_3907542_nw_18_030_20230711_20231018, md_m_3907542_ne_18_030_20230711_20231018, de_m_3907543_sw_18_030_20230711_20230919, de_m_3907543_nw_18_030_20230711_20230919
+- **Acquisition date:** 2023-07-11 (most recent NAIP cycle for this area as of fetch)
+- **Fetch date:** 2026-11-30
+- **Working resolution:** resampled to 1.0 m/pixel for the AOI mosaic (native source resolution: 0.3 m/pixel) — documented tradeoff for tractable processing on this machine, see `src/habitat/fetch_naip.py` module docstring.
+- **License:** NAIP imagery is public domain (USDA Farm Service Agency).
+- **Saved to:** `data/raster/md1/naip.tif` (gitignored — large raster; re-run `python -m src.habitat.fetch_naip` to regenerate), quicklooks at `docs/img/md1_naip.png` and `docs/img/md1_naip_nir.png` (committed, small PNGs).
+- **Esri World Imagery is NOT used for any analysis in this project — display-basemap only, per this task's ground rules and licensing terms.**
