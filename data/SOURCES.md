@@ -95,3 +95,16 @@ Fetched by `src/fetch_esri_layers.py` unless noted otherwise.
 - **License:** NAIP imagery is public domain (USDA Farm Service Agency).
 - **Saved to:** `data/raster/md1/naip.tif` (gitignored — large raster; re-run `python -m src.habitat.fetch_naip` to regenerate), quicklooks at `docs/img/md1_naip.png` and `docs/img/md1_naip_nir.png` (committed, small PNGs).
 - **Esri World Imagery is NOT used for any analysis in this project — display-basemap only, per this task's ground rules and licensing terms.**
+
+## Chesapeake Conservancy 1 m Land Use / Land Cover — Method A primary source
+
+- **Source:** Microsoft Planetary Computer STAC, collections `chesapeake-lu` (primary, used for schema harmonization) and `chesapeake-lc-13` (cross-check only)
+- **Imagery vintage:** 2013-2014 NAIP (NOT the same vintage as this project's own 2023-07-11 NAIP mosaic — see docs/HABITAT_SCHEMA.md and docs/OVERNIGHT_REPORT.md Phase 4 for why this matters)
+- **Fetch date:** 2026-11-30
+- **Harmonization:** docs/HABITAT_SCHEMA.md
+- **Saved to:** `data/raster/md1/official_habitat.tif` (gitignored, pixel-aligned to `naip.tif`), vectorized to `data/geo/md1/official_habitat.geojson` (committed, small, ≥200 m² polygons only)
+
+## NLCD — attempted, not obtained (TODO / unverified)
+
+- **Attempted:** Microsoft Planetary Computer has no `nlcd` collection (confirmed by listing all collections — only a Canada land-cover collection matched). The one public ArcGIS ImageServer mirror of NLCD found (Texas DIR's `MRLC/National_Land_Cover_Database_2019`) requires an authentication token (`"Token Required"`, HTTP 499) and is not usable anonymously.
+- **Status:** Not fetched. No NLCD cross-check layer exists in this analysis. Logged as a TODO, not fabricated or silently substituted.

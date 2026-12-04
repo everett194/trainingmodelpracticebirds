@@ -14,6 +14,7 @@ Run after src/habitat/fetch_naip.py (needs naip.tif's grid to align to).
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 import geopandas as gpd
@@ -90,6 +91,14 @@ def _fetch_mosaic_on_grid(item_ids: list[str], collection: str, ref_profile: dic
 
 
 def build_official_habitat() -> Path:
+    RASTER_DIR.mkdir(parents=True, exist_ok=True)
+    free = shutil.disk_usage(RASTER_DIR).free
+    required = 2 * 1024**3
+    if free < required:
+        raise RuntimeError(
+            f"Aborting before write: only {free / 1e9:.2f} GB free at {RASTER_DIR}, "
+            f"need >= {required / 1e9:.2f} GB headroom. Free disk space and re-run."
+        )
     naip_path = RASTER_DIR / "naip.tif"
     with rasterio.open(naip_path) as ref:
         ref_profile = {
@@ -193,19 +202,6 @@ def log_source() -> None:
 WEB_DIR = REPO_ROOT / "docs" / "data" / "habitat"
 
 
-def main() -> None:
-    official_path = build_official_habitat()
-    vector_path = vectorize_official(official_path)
-    merge_vector_sources(vector_path)
-    WEB_DIR.mkdir(parents=True, exist_ok=True)
-    make_web_simplified(vector_path, WEB_DIR / "official_habitat_web.geojson")
-    log_source()
-
-
-if __name__ == "__main__":
-    main()
-
-
 def merge_vector_sources(official_geojson_path: Path) -> None:
     """Enriches the Chesapeake-derived official_habitat.geojson with
     higher-precision USFWS NWI wetland and MD iMAP lake polygons
@@ -268,3 +264,16 @@ def make_web_simplified(full_geojson_path: Path, web_out_path: Path, simplify_to
     dissolved["method"] = "official"
     dissolved.to_crs(WGS84).to_file(web_out_path, driver="GeoJSON")
     print(f"wrote web-display version {web_out_path} ({len(dissolved)} dissolved polygons)")
+
+
+def main() -> None:
+    official_path = build_official_habitat()
+    vector_path = vectorize_official(official_path)
+    merge_vector_sources(vector_path)
+    WEB_DIR.mkdir(parents=True, exist_ok=True)
+    make_web_simplified(vector_path, WEB_DIR / "official_habitat_web.geojson")
+    log_source()
+
+
+if __name__ == "__main__":
+    main()
