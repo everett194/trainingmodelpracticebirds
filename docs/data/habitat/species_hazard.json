@@ -1,0 +1,4994 @@
+{
+  "scoring_note": "Likely species = binary habitat match (species' known habitats, Task 3, vs. this zone's habitat class) AND a month where FBBO presence data exists for that species. Hazard = presence_weight (1.0 actually detected that month, 0.5 unknown/unsampled, 0.1 monitored-and-not-detected) x severity (Task 3's FAA body-mass/damage proxy x a 1.5 flocking multiplier, 1.0 for non-flocking species). This is a transparent ranking convention for tonight's demo, NOT a calibrated probability and NOT this project's Bayesian model (data/birdstrikegeo.db is unavailable this session). See src/habitat/species_hazard.py module docstring for the exact rule.",
+  "species_with_data": [
+    "american kestrel",
+    "barn swallow",
+    "black vulture",
+    "canada goose",
+    "double-crested cormorant",
+    "european starling",
+    "gulls",
+    "mourning dove",
+    "osprey",
+    "red-winged blackbird",
+    "turkey vulture"
+  ],
+  "species_skipped_no_habitat_data": [
+    "common grackle"
+  ],
+  "species_skipped_no_presence_data": [],
+  "zones": {
+    "1": {
+      "habitat_class": "cropland",
+      "area_m2": 2895242.0,
+      "months": {
+        "1": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 2.085,
+            "hazard": 1.0425
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.485,
+            "hazard": 0.7425
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ],
+        "2": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 2.085,
+            "hazard": 1.0425
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.485,
+            "hazard": 0.7425
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ],
+        "3": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 1.485,
+            "hazard": 0.1485
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 0.315,
+            "hazard": 0.0315
+          }
+        ],
+        "4": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 0.315,
+            "hazard": 0.315
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 1.485,
+            "hazard": 0.1485
+          }
+        ],
+        "5": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "European starling",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.485,
+            "hazard": 1.485
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 0.315,
+            "hazard": 0.315
+          }
+        ],
+        "6": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 2.085,
+            "hazard": 1.0425
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.485,
+            "hazard": 0.7425
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ],
+        "7": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 2.085,
+            "hazard": 1.0425
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.485,
+            "hazard": 0.7425
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ],
+        "8": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "European starling",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.485,
+            "hazard": 1.485
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 0.315,
+            "hazard": 0.315
+          }
+        ],
+        "9": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "European starling",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.485,
+            "hazard": 1.485
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 0.315,
+            "hazard": 0.315
+          }
+        ],
+        "10": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 1.485,
+            "hazard": 0.1485
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 1.221,
+            "hazard": 0.1221
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 0.315,
+            "hazard": 0.0315
+          }
+        ],
+        "11": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 1.485,
+            "hazard": 0.1485
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 0.315,
+            "hazard": 0.0315
+          }
+        ],
+        "12": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 2.085,
+            "hazard": 1.0425
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.485,
+            "hazard": 0.7425
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ]
+      }
+    },
+    "2": {
+      "habitat_class": "forest",
+      "area_m2": 2332910.0,
+      "months": {
+        "1": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "2": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "3": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "4": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "5": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "6": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "7": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "8": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "9": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "10": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "11": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "12": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ]
+      }
+    },
+    "3": {
+      "habitat_class": "cropland",
+      "area_m2": 2023138.0,
+      "months": {
+        "1": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 2.085,
+            "hazard": 1.0425
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.485,
+            "hazard": 0.7425
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ],
+        "2": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 2.085,
+            "hazard": 1.0425
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.485,
+            "hazard": 0.7425
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ],
+        "3": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 1.485,
+            "hazard": 0.1485
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 0.315,
+            "hazard": 0.0315
+          }
+        ],
+        "4": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 0.315,
+            "hazard": 0.315
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 1.485,
+            "hazard": 0.1485
+          }
+        ],
+        "5": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "European starling",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.485,
+            "hazard": 1.485
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 0.315,
+            "hazard": 0.315
+          }
+        ],
+        "6": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 2.085,
+            "hazard": 1.0425
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.485,
+            "hazard": 0.7425
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ],
+        "7": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 2.085,
+            "hazard": 1.0425
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.485,
+            "hazard": 0.7425
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ],
+        "8": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "European starling",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.485,
+            "hazard": 1.485
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 0.315,
+            "hazard": 0.315
+          }
+        ],
+        "9": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "European starling",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.485,
+            "hazard": 1.485
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 0.315,
+            "hazard": 0.315
+          }
+        ],
+        "10": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 1.485,
+            "hazard": 0.1485
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 1.221,
+            "hazard": 0.1221
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 0.315,
+            "hazard": 0.0315
+          }
+        ],
+        "11": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 1.485,
+            "hazard": 0.1485
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 0.315,
+            "hazard": 0.0315
+          }
+        ],
+        "12": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 2.085,
+            "hazard": 1.0425
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.485,
+            "hazard": 0.7425
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ]
+      }
+    },
+    "4": {
+      "habitat_class": "wetland",
+      "area_m2": 1166683.5,
+      "months": {
+        "1": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Double-crested cormorant",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 35.415,
+            "hazard": 17.7075
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Osprey",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 17.72,
+            "hazard": 8.86
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ],
+        "2": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Double-crested cormorant",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 35.415,
+            "hazard": 17.7075
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Osprey",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 17.72,
+            "hazard": 8.86
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ],
+        "3": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Double-crested cormorant",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 35.415,
+            "hazard": 17.7075
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Osprey",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 17.72,
+            "hazard": 8.86
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 0.315,
+            "hazard": 0.0315
+          }
+        ],
+        "4": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Double-crested cormorant",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 35.415,
+            "hazard": 17.7075
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Osprey",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 17.72,
+            "hazard": 8.86
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 0.315,
+            "hazard": 0.315
+          }
+        ],
+        "5": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Double-crested cormorant",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 35.415,
+            "hazard": 17.7075
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Osprey",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 17.72,
+            "hazard": 8.86
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 0.315,
+            "hazard": 0.315
+          }
+        ],
+        "6": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Double-crested cormorant",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 35.415,
+            "hazard": 17.7075
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Osprey",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 17.72,
+            "hazard": 8.86
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ],
+        "7": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Double-crested cormorant",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 35.415,
+            "hazard": 17.7075
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Osprey",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 17.72,
+            "hazard": 8.86
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ],
+        "8": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Double-crested cormorant",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 35.415,
+            "hazard": 17.7075
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Osprey",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 17.72,
+            "hazard": 8.86
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 0.315,
+            "hazard": 0.315
+          }
+        ],
+        "9": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Double-crested cormorant",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 35.415,
+            "hazard": 17.7075
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Osprey",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 17.72,
+            "hazard": 8.86
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 0.315,
+            "hazard": 0.315
+          }
+        ],
+        "10": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Double-crested cormorant",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 35.415,
+            "hazard": 17.7075
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Osprey",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 17.72,
+            "hazard": 8.86
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 1.221,
+            "hazard": 0.1221
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 0.315,
+            "hazard": 0.0315
+          }
+        ],
+        "11": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Double-crested cormorant",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 35.415,
+            "hazard": 17.7075
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Osprey",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 17.72,
+            "hazard": 8.86
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 0.315,
+            "hazard": 0.0315
+          }
+        ],
+        "12": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Double-crested cormorant",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 35.415,
+            "hazard": 17.7075
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Osprey",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 17.72,
+            "hazard": 8.86
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ]
+      }
+    },
+    "5": {
+      "habitat_class": "forest",
+      "area_m2": 1143901.0,
+      "months": {
+        "1": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "2": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "3": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "4": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "5": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "6": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "7": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "8": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "9": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "10": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "11": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "12": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ]
+      }
+    },
+    "6": {
+      "habitat_class": "cropland",
+      "area_m2": 1061440.0,
+      "months": {
+        "1": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 2.085,
+            "hazard": 1.0425
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.485,
+            "hazard": 0.7425
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ],
+        "2": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 2.085,
+            "hazard": 1.0425
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.485,
+            "hazard": 0.7425
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ],
+        "3": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 1.485,
+            "hazard": 0.1485
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 0.315,
+            "hazard": 0.0315
+          }
+        ],
+        "4": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 0.315,
+            "hazard": 0.315
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 1.485,
+            "hazard": 0.1485
+          }
+        ],
+        "5": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "European starling",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.485,
+            "hazard": 1.485
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 0.315,
+            "hazard": 0.315
+          }
+        ],
+        "6": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 2.085,
+            "hazard": 1.0425
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.485,
+            "hazard": 0.7425
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ],
+        "7": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 2.085,
+            "hazard": 1.0425
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.485,
+            "hazard": 0.7425
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ],
+        "8": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "European starling",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.485,
+            "hazard": 1.485
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 0.315,
+            "hazard": 0.315
+          }
+        ],
+        "9": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "European starling",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.485,
+            "hazard": 1.485
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 0.315,
+            "hazard": 0.315
+          }
+        ],
+        "10": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 1.485,
+            "hazard": 0.1485
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 1.221,
+            "hazard": 0.1221
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 0.315,
+            "hazard": 0.0315
+          }
+        ],
+        "11": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 1.485,
+            "hazard": 0.1485
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 0.315,
+            "hazard": 0.0315
+          }
+        ],
+        "12": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 2.085,
+            "hazard": 1.0425
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.485,
+            "hazard": 0.7425
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ]
+      }
+    },
+    "7": {
+      "habitat_class": "cropland",
+      "area_m2": 672604.5,
+      "months": {
+        "1": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 2.085,
+            "hazard": 1.0425
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.485,
+            "hazard": 0.7425
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ],
+        "2": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 2.085,
+            "hazard": 1.0425
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.485,
+            "hazard": 0.7425
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ],
+        "3": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 1.485,
+            "hazard": 0.1485
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 0.315,
+            "hazard": 0.0315
+          }
+        ],
+        "4": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 0.315,
+            "hazard": 0.315
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 1.485,
+            "hazard": 0.1485
+          }
+        ],
+        "5": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "European starling",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.485,
+            "hazard": 1.485
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 0.315,
+            "hazard": 0.315
+          }
+        ],
+        "6": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 2.085,
+            "hazard": 1.0425
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.485,
+            "hazard": 0.7425
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ],
+        "7": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 2.085,
+            "hazard": 1.0425
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.485,
+            "hazard": 0.7425
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ],
+        "8": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "European starling",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.485,
+            "hazard": 1.485
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 0.315,
+            "hazard": 0.315
+          }
+        ],
+        "9": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "European starling",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.485,
+            "hazard": 1.485
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 0.315,
+            "hazard": 0.315
+          }
+        ],
+        "10": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 1.485,
+            "hazard": 0.1485
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 1.221,
+            "hazard": 0.1221
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 0.315,
+            "hazard": 0.0315
+          }
+        ],
+        "11": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 1.485,
+            "hazard": 0.1485
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 0.315,
+            "hazard": 0.0315
+          }
+        ],
+        "12": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Black vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 2.085,
+            "hazard": 1.0425
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          },
+          {
+            "species": "European starling",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.485,
+            "hazard": 0.7425
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ]
+      }
+    },
+    "8": {
+      "habitat_class": "forest",
+      "area_m2": 433673.5,
+      "months": {
+        "1": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "2": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "3": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "4": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "5": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "6": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "7": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "8": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "9": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "10": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "11": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ],
+        "12": [
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          }
+        ]
+      }
+    },
+    "9": {
+      "habitat_class": "forest_edge",
+      "area_m2": 387955.0,
+      "months": {
+        "1": [
+          {
+            "species": "Black vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 2.085,
+            "hazard": 1.0425
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          }
+        ],
+        "2": [
+          {
+            "species": "Black vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 2.085,
+            "hazard": 1.0425
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          }
+        ],
+        "3": [
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          }
+        ],
+        "4": [
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          }
+        ],
+        "5": [
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          }
+        ],
+        "6": [
+          {
+            "species": "Black vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 2.085,
+            "hazard": 1.0425
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          }
+        ],
+        "7": [
+          {
+            "species": "Black vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 2.085,
+            "hazard": 1.0425
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          }
+        ],
+        "8": [
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          }
+        ],
+        "9": [
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          }
+        ],
+        "10": [
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          }
+        ],
+        "11": [
+          {
+            "species": "Black vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 2.085,
+            "hazard": 2.085
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          }
+        ],
+        "12": [
+          {
+            "species": "Black vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 36.6,
+            "hazard": 18.3
+          },
+          {
+            "species": "Turkey vulture",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 34.005,
+            "hazard": 17.0025
+          },
+          {
+            "species": "Mourning dove",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 2.085,
+            "hazard": 1.0425
+          },
+          {
+            "species": "American kestrel",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.49,
+            "hazard": 0.745
+          }
+        ]
+      }
+    },
+    "10": {
+      "habitat_class": "wetland",
+      "area_m2": 385916.0,
+      "months": {
+        "1": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Double-crested cormorant",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 35.415,
+            "hazard": 17.7075
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Osprey",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 17.72,
+            "hazard": 8.86
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ],
+        "2": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Double-crested cormorant",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 35.415,
+            "hazard": 17.7075
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Osprey",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 17.72,
+            "hazard": 8.86
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ],
+        "3": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Double-crested cormorant",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 35.415,
+            "hazard": 17.7075
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Osprey",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 17.72,
+            "hazard": 8.86
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 0.315,
+            "hazard": 0.0315
+          }
+        ],
+        "4": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Double-crested cormorant",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 35.415,
+            "hazard": 17.7075
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Osprey",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 17.72,
+            "hazard": 8.86
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 0.315,
+            "hazard": 0.315
+          }
+        ],
+        "5": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Double-crested cormorant",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 35.415,
+            "hazard": 17.7075
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Osprey",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 17.72,
+            "hazard": 8.86
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 0.315,
+            "hazard": 0.315
+          }
+        ],
+        "6": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Double-crested cormorant",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 35.415,
+            "hazard": 17.7075
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Osprey",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 17.72,
+            "hazard": 8.86
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ],
+        "7": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Double-crested cormorant",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 35.415,
+            "hazard": 17.7075
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Osprey",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 17.72,
+            "hazard": 8.86
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ],
+        "8": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Double-crested cormorant",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 35.415,
+            "hazard": 17.7075
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Osprey",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 17.72,
+            "hazard": 8.86
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 0.315,
+            "hazard": 0.315
+          }
+        ],
+        "9": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Double-crested cormorant",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 35.415,
+            "hazard": 17.7075
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Osprey",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 17.72,
+            "hazard": 8.86
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 0.315,
+            "hazard": 0.315
+          }
+        ],
+        "10": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Double-crested cormorant",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 35.415,
+            "hazard": 17.7075
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Osprey",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 17.72,
+            "hazard": 8.86
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 1.221,
+            "hazard": 0.1221
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 0.315,
+            "hazard": 0.0315
+          }
+        ],
+        "11": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Double-crested cormorant",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 35.415,
+            "hazard": 17.7075
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Osprey",
+            "presence_status": "not_sampled_by_method",
+            "presence_weight": 0.5,
+            "severity": 17.72,
+            "hazard": 8.86
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "detected",
+            "presence_weight": 1.0,
+            "severity": 1.221,
+            "hazard": 1.221
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_detected_monitored",
+            "presence_weight": 0.1,
+            "severity": 0.315,
+            "hazard": 0.0315
+          }
+        ],
+        "12": [
+          {
+            "species": "Canada goose",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 70.875,
+            "hazard": 35.4375
+          },
+          {
+            "species": "Double-crested cormorant",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 35.415,
+            "hazard": 17.7075
+          },
+          {
+            "species": "Gulls",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 19.44,
+            "hazard": 9.72
+          },
+          {
+            "species": "Osprey",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 17.72,
+            "hazard": 8.86
+          },
+          {
+            "species": "Red-winged blackbird",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 1.221,
+            "hazard": 0.6105
+          },
+          {
+            "species": "Barn swallow",
+            "presence_status": "not_monitored",
+            "presence_weight": 0.5,
+            "severity": 0.315,
+            "hazard": 0.1575
+          }
+        ]
+      }
+    }
+  },
+  "top_hazards": [
+    {
+      "species": "Canada goose",
+      "presence_status": "not_monitored",
+      "presence_weight": 0.5,
+      "severity": 70.875,
+      "hazard": 35.4375,
+      "zone_rank": 1,
+      "habitat_class": "cropland",
+      "month": 1
+    },
+    {
+      "species": "Canada goose",
+      "presence_status": "not_monitored",
+      "presence_weight": 0.5,
+      "severity": 70.875,
+      "hazard": 35.4375,
+      "zone_rank": 1,
+      "habitat_class": "cropland",
+      "month": 2
+    },
+    {
+      "species": "Canada goose",
+      "presence_status": "not_sampled_by_method",
+      "presence_weight": 0.5,
+      "severity": 70.875,
+      "hazard": 35.4375,
+      "zone_rank": 1,
+      "habitat_class": "cropland",
+      "month": 3
+    },
+    {
+      "species": "Canada goose",
+      "presence_status": "not_sampled_by_method",
+      "presence_weight": 0.5,
+      "severity": 70.875,
+      "hazard": 35.4375,
+      "zone_rank": 1,
+      "habitat_class": "cropland",
+      "month": 4
+    },
+    {
+      "species": "Canada goose",
+      "presence_status": "not_sampled_by_method",
+      "presence_weight": 0.5,
+      "severity": 70.875,
+      "hazard": 35.4375,
+      "zone_rank": 1,
+      "habitat_class": "cropland",
+      "month": 5
+    }
+  ]
+}
