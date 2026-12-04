@@ -934,6 +934,26 @@ def api_habitat_summary(airport_id: str):
     return jsonify(summary)
 
 
+@app.route("/api/v1/airports/<airport_id>/hazards", methods=["GET"])
+def api_habitat_hazards(airport_id: str):
+    """Task 6: species x zone hazard table (src/habitat/species_hazard.py),
+    optionally filtered to one month. Historical/planning tool only -
+    same disclaimer as every other route here."""
+    month_param = request.args.get("month")
+    month = None
+    if month_param is not None:
+        try:
+            month = int(month_param)
+        except ValueError:
+            abort(400, "month must be an integer 1-12")
+        if not (1 <= month <= 12):
+            abort(400, "month must be an integer 1-12")
+    payload = habitat_web_data.hazards_payload(airport_id, month)
+    if payload is None:
+        abort(404, f"No hazard data available for airport {airport_id} - run src/habitat/species_hazard.py first")
+    return jsonify(payload)
+
+
 @app.route("/habitat-img/<path:filename>")
 def habitat_img(filename: str):
     return send_from_directory(habitat_web_data.IMG_DIR, filename)

@@ -73,6 +73,50 @@ def load_zone_rankings() -> dict | None:
     return load_json(MODELS_DIR / "zone_rankings.json")
 
 
+def load_species_hazard() -> dict | None:
+    """Task 5's species x zone x month hazard table - see
+    src/habitat/species_hazard.py and docs/FINDINGS_REPORT.md for the
+    scoring rule. None (not an empty-but-plausible structure) if the
+    pipeline hasn't been run."""
+    return load_json(WEB_DIR / "species_hazard.json")
+
+
+def hazards_payload(airport_id: str, month: int | None) -> dict | None:
+    """For GET /api/v1/airports/<id>/hazards?month=N (Task 6). Returns
+    the full hazard table if month is None/invalid, else filters each
+    zone's likely-species list to just that month and flattens
+    top_hazards to that month too. Always carries the scoring_note and
+    the standard disclaimer, per the task's own requirement."""
+    if not airport_supported(airport_id):
+        return None
+    hazard = load_species_hazard()
+    if hazard is None:
+        return None
+    if month is None or not (1 <= month <= 12):
+        zones_for_month = hazard["zones"]
+        top_hazards = hazard["top_hazards"]
+    else:
+        zones_for_month = {
+            rank: {
+                "habitat_class": z["habitat_class"],
+                "area_m2": z.get("area_m2"),
+                "likely_species": z["months"].get(str(month)) or z["months"].get(month) or [],
+            }
+            for rank, z in hazard["zones"].items()
+        }
+        top_hazards = [h for h in hazard["top_hazards"] if h["month"] == month]
+    return {
+        "airport": airport_id,
+        "disclaimer": "Historical analysis and airport planning only - not a real-time or operational safety tool.",
+        "month": month,
+        "scoring_note": hazard["scoring_note"],
+        "species_skipped_no_habitat_data": hazard.get("species_skipped_no_habitat_data", []),
+        "species_skipped_no_presence_data": hazard.get("species_skipped_no_presence_data", []),
+        "zones": zones_for_month,
+        "top_hazards": top_hazards,
+    }
+
+
 def load_sources_used() -> list[dict]:
     """A short, structured list for the UI's data-sources panel - hand-
     curated to match what's actually logged in data/SOURCES.md, not a
@@ -116,6 +160,7 @@ def summary_payload(airport_id: str) -> dict | None:
             "area_hectares_by_distance_band": (compare or {}).get("area_hectares_by_distance_band"),
         } if compare else None,
         "top_zones": zones,
+        "hazards": load_species_hazard(),
         "sources": load_sources_used(),
         "imagery_acquisition_date": "2023-07-11",
         "official_label_date": "2013-2014",

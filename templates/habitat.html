@@ -55,6 +55,10 @@
   .toggle-row label { font-size: 0.78rem; }
   .pill { display: inline-block; font-size: 0.68rem; padding: 0.1rem 0.45rem; border-radius: 999px;
     border: 1px solid var(--border); color: var(--muted); }
+  .hazard-bar-track { background: #0A0E12; border-radius: 3px; height: 6px; margin-top: 0.3rem; overflow: hidden; }
+  .hazard-bar-fill { background: var(--accent); height: 100%; }
+  .hazard-item { cursor: pointer; }
+  .hazard-item:hover { border-color: var(--info); }
 
   .controls {
     position: absolute; top: 56px; left: 12px; z-index: 999; display: flex; flex-direction: column; gap: 0.4rem;
@@ -155,6 +159,24 @@
 
   <h2>Top 10 ranked zones</h2>
   <div id="top-zones-list"></div>
+
+  <h2>Likely birds</h2>
+  <div class="card">
+    <label class="mono" style="font-size:0.72rem;color:var(--muted);">Month:
+      <select id="hazard-month-select" style="margin-left:0.4rem;background:#10161C;color:var(--text);border:1px solid var(--border);border-radius:4px;padding:0.1rem 0.3rem;">
+        <option value="1">Jan</option><option value="2">Feb</option><option value="3">Mar</option>
+        <option value="4">Apr</option><option value="5">May</option><option value="6">Jun</option>
+        <option value="7">Jul</option><option value="8">Aug</option><option value="9">Sep</option>
+        <option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
+      </select>
+    </label>
+    <p class="note">Click a top-10 zone (on the map or in the list above) to see its likely species for the selected month.</p>
+  </div>
+  <div id="likely-birds-list"><span class="muted">Select a zone above to see likely species.</span></div>
+
+  <h2>Top hazards at MD1</h2>
+  <p class="note" id="hazards-scoring-note"></p>
+  <div id="top-hazards-list"></div>
 
   <h2>Data sources</h2>
   <div id="sources-list" class="card"><span class="muted">Loading&hellip;</span></div>
@@ -287,7 +309,7 @@ fetch('/api/v1/airports/' + AIRPORT + '/habitat/top-zones?method=official').then
   L.geoJSON(gj, {
     style: { color: '#F5A524', weight: 2, fillColor: '#F5A524', fillOpacity: 0.25 },
     onEachFeature: (f, l) => {
-      l.on('click', () => { showZoneDetail(f.properties); map.flyToBounds(l.getBounds(), { maxZoom: 17 }); });
+      l.on('click', () => { showZoneDetail(f.properties); map.flyToBounds(l.getBounds(), { maxZoom: 17 }); selectZoneForHazards(f.properties.rank); });
       topZoneLayersByRank[f.properties.rank] = l;
     }
   }).addTo(topZonesLayer);
@@ -373,7 +395,7 @@ if (SUMMARY && SUMMARY.top_zones && SUMMARY.top_zones.official) {
     div.innerHTML = '<b>#' + z.rank + '</b> ' + (CLASS_LABELS[z.habitat_class] || z.habitat_class) +
       ' <span class="pill">' + (z.in_corridor ? 'in corridor' : z.distance_band_km + ' km band') + '</span>' +
       '<br><span class="muted">' + fmtNum(z.area_m2) + ' m&sup2; &middot; ' + fmtNum(z.dist_to_centerline_m) + ' m from centerline</span>';
-    div.addEventListener('click', () => { showZoneDetail(z); flyToZone(z.rank); });
+    div.addEventListener('click', () => { showZoneDetail(z); flyToZone(z.rank); selectZoneForHazards(z.rank); });
     list.appendChild(div);
   });
   document.getElementById('top-zones-list').insertAdjacentHTML('beforebegin', '<p class="note">' + SUMMARY.top_zones.official.ranking_rule + '</p>');
@@ -399,6 +421,78 @@ function showZoneDetail(props) {
     '<div class="note">' + (props.citation || '') + '</div>' +
     (props.matching_regional_strike_species ? '<div class="note">Matching regional strike species: ' + props.matching_regional_strike_species + '</div>' : '');
 }
+
+// --- "Birds in this zone" (Task 5) - likely species per zone/month, and top hazards ---
+let selectedZoneRank = null;
+const MONTH_ABBR_LIST = ['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function hazardBarHtml(item, maxHazard) {
+  const pct = maxHazard > 0 ? Math.round(100 * item.hazard / maxHazard) : 0;
+  return '<div class="card hazard-item" data-species="' + item.species + '">' +
+    '<b>' + item.species + '</b> <span class="pill">' + item.presence_status.replace(/_/g, ' ') + '</span>' +
+    '<div class="hazard-bar-track"><div class="hazard-bar-fill" style="width:' + pct + '%"></div></div>' +
+    '<span class="muted">hazard ' + item.hazard.toFixed(2) + ' (presence weight ' + item.presence_weight + ' &times; severity ' + item.severity + ')</span>' +
+    '</div>';
+}
+
+function selectZoneForHazards(rank) {
+  selectedZoneRank = rank;
+  renderLikelyBirds();
+}
+
+function renderLikelyBirds() {
+  const el = document.getElementById('likely-birds-list');
+  if (!SUMMARY || !SUMMARY.hazards) {
+    el.innerHTML = '<span class="muted">Not available &mdash; run src/habitat/species_hazard.py.</span>';
+    return;
+  }
+  if (selectedZoneRank === null) {
+    el.innerHTML = '<span class="muted">Select a zone above to see likely species.</span>';
+    return;
+  }
+  const month = parseInt(document.getElementById('hazard-month-select').value, 10);
+  const zone = SUMMARY.hazards.zones[String(selectedZoneRank)];
+  if (!zone) { el.innerHTML = '<span class="muted">No hazard data for this zone.</span>'; return; }
+  const list = zone.months[String(month)] || [];
+  if (list.length === 0) {
+    el.innerHTML = '<span class="muted">No likely species for zone #' + selectedZoneRank + ' (' +
+      (CLASS_LABELS[zone.habitat_class] || zone.habitat_class) + ') in ' + MONTH_ABBR_LIST[month] + '.</span>';
+    return;
+  }
+  const maxHazard = Math.max.apply(null, list.map(i => i.hazard));
+  el.innerHTML = '<p class="note">Zone #' + selectedZoneRank + ' (' + (CLASS_LABELS[zone.habitat_class] || zone.habitat_class) +
+    ') &middot; ' + MONTH_ABBR_LIST[month] + '</p>' + list.map(i => hazardBarHtml(i, maxHazard)).join('');
+}
+
+document.getElementById('hazard-month-select').addEventListener('change', renderLikelyBirds);
+
+function renderTopHazards() {
+  const el = document.getElementById('top-hazards-list');
+  const noteEl = document.getElementById('hazards-scoring-note');
+  if (!SUMMARY || !SUMMARY.hazards || !SUMMARY.hazards.top_hazards) {
+    el.innerHTML = '<span class="muted">Not available &mdash; run src/habitat/species_hazard.py.</span>';
+    return;
+  }
+  noteEl.textContent = SUMMARY.hazards.scoring_note;
+  const top5 = SUMMARY.hazards.top_hazards;
+  const maxHazard = Math.max.apply(null, top5.map(i => i.hazard));
+  el.innerHTML = top5.map(h =>
+    '<div class="card hazard-item">' +
+    '<b>' + h.species + '</b> &middot; zone #' + h.zone_rank + ' (' + (CLASS_LABELS[h.habitat_class] || h.habitat_class) + ') &middot; ' + MONTH_ABBR_LIST[h.month] +
+    '<div class="hazard-bar-track"><div class="hazard-bar-fill" style="width:' + Math.round(100 * h.hazard / maxHazard) + '%"></div></div>' +
+    '<span class="muted">hazard ' + h.hazard.toFixed(2) + ' &middot; ' + h.presence_status.replace(/_/g, ' ') + '</span>' +
+    '</div>'
+  ).join('');
+  Array.from(el.querySelectorAll('.hazard-item')).forEach((div, i) => {
+    div.addEventListener('click', () => {
+      const h = top5[i];
+      document.getElementById('hazard-month-select').value = String(h.month);
+      flyToZone(h.zone_rank);
+      selectZoneForHazards(h.zone_rank);
+    });
+  });
+}
+renderTopHazards();
 
 // --- Scan-reveal intro (skippable, respects prefers-reduced-motion) ---
 (function scanIntro() {
